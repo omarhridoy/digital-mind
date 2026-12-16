@@ -1,0 +1,29 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private reference materials (prefer storing outside this repository)
+/private/
+/private-inputs/
+/raw-photos/
+/source-materials/
+
+# Node / Next / test outputs
+/node_modules/
+/.next/
+/out/
+/dist/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*.local.json
