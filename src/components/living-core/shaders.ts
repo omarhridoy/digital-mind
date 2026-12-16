@@ -1,0 +1,121 @@
+// Shared deformation keeps the trail, dust and branch tips registered.
+export const vertex = `
+  uniform float clockTime;
+  uniform float pixelScale;
+  uniform float signal;
+  uniform float chapter;
+  uniform float motion;
+  uniform vec3 source[16];
+  uniform vec3 terraces[16];
+  uniform vec3 shoots[16];
+  uniform vec3 crown[16];
+  attribute vec4 route;
+  attribute vec3 light;
+  varying vec3 tint;
+  varying float intensity;
+  float weight(float index) { return max(0., 1. - abs(chapter - index)); }
+  void main() {
+    vec3 p = position;
+    float order = weight(2.);
+    float quiet = weight(3.);
+    float reconnect = weight(4.);
+    float grow = weight(5.);
+    float mature = weight(6.);
+    float warmth = light.x;
+    float visibility = 1.;
+    float phase = route.z / 255.;
+    float u = route.w == 0. ? 0. : phase;
+    float arc = sin(3.14159*u);
+    float wave = sin(route.w * 3.81);
+    if (chapter > 1. && route.w < 255.) {
+      int a = int(route.x);
+      int b = int(route.y);
+      vec3 offset = position - mix(source[a],source[b],u);
+      if(order > 0.) {
+        // Three runs per cable, with fine parallel traces on each tier.
+        vec3 leg = vec3(smoothstep(.2,.8,u),.5*smoothstep(0.,.2,u)+.5*smoothstep(.8,1.,u),u);
+        vec3 grid = mix(terraces[a],terraces[b],leg);
+        grid.y += .22 * grid.x;
+        p += order*(grid + offset * (route.w==0.? .42 : .095) - position);
+        warmth *= 1.-order*.8;
+      }
+      if(quiet > 0.) {
+        // Keep the outer clusters visible and loosen the space between them.
+        vec3 drift = normalize(position + vec3(.01,.04,.01));
+        p += quiet * (drift*.24 + vec3(.09*wave*arc, -.22*position.x, .12*drift.y));
+        float separated = smoothstep(.18,.4,abs(u-.5));
+        visibility *= mix(1.,mix(.07,.74,separated),quiet);
+        warmth *= 1.-quiet;
+      }
+      if(reconnect > 0.) {
+        p += reconnect*vec3(.13*sin(3.*position.y), .19*sin(position.x*3.4), .21*position.x);
+        float bridge = smoothstep(.26,.88,reconnect+.18*position.x-.24*wave);
+        warmth = mix(warmth,1.,bridge * smoothstep(-.84,.5,wave));
+      }
+      if(grow > 0.) {
+        vec3 start = shoots[a], end = shoots[b];
+        vec3 fork = mix(start,end,u);
+        float span = smoothstep(.45,1.,abs(start.y-end.y));
+        fork.x -= span*arc*(fork.x+.49);
+        fork.y += arc*.11*wave;
+        p += grow*(fork+offset*(route.w==0.? .69 : .33)-position);
+        warmth = mix(warmth,smoothstep(.24,.64,fork.y),grow);
+      }
+      if(mature > 0.) {
+        vec3 wing = mix(crown[a],crown[b],u);
+        wing.xy += arc * vec2(.19*wave,.32*cos(route.w*2.23));
+        wing.z += arc*.35*wave;
+        p += mature*(wing + .78*offset-position);
+        warmth = mix(warmth,smoothstep(-.4,.42,wing.x-.68*wing.y+.44*wave),mature);
+      }
+    }
+    float t = clockTime * .55;
+    float breath = sin(t * 1.6 - length(p) * 3.);
+    float ripple = 1.-.84*order-.75*quiet;
+    p *= 1. + .023 * breath*ripple;
+    p.xy += .036 * ripple * vec2(sin(p.y*4. + p.z*3. + t), cos(p.x*3. - t + p.z));
+    p.z += .05 * ripple * sin(p.x*4. + t);
+    vec4 eye = modelViewMatrix * vec4(p,1.);
+    float lens = clamp(4. / -eye.z, .5, 2.35);
+    gl_Position = projectionMatrix * eye;
+    gl_PointSize = max(1., light.y * pixelScale * lens * (1.-.22*order-.12*grow));
+    float pulse = pow(.5 + .5*cos(phase*6.283 - 2.2*clockTime), 12.);
+    float depth = smoothstep(-.8,.68,p.z);
+    vec3 blue = mix(vec3(.07,.31,.66),vec3(.32,.78,1.),depth);
+    blue = mix(blue,vec3(.38,.46,1.), grow * (1.-smoothstep(-.64,-.13,p.y)));
+    vec3 amber = vec3(1.,.53,.14);
+    tint = mix(blue,amber,warmth);
+    intensity = visibility * light.z * (.51 + .51*depth) * (1. + motion*(.13*breath + pulse*(.48 + signal*.85)));
+    intensity *= 1.-.29*order-.12*grow;
+    // Bring out localized dust without adding geometry or enlarging hot nodes.
+    intensity *= 1.+(order+grow+mature)*.85*step(1.,light.y)*(1.-smoothstep(4.,8.,light.y));
+    intensity *= 1.-.27*smoothstep(15.,90.,light.y)*signal;
+    intensity *= 1. - .5*smoothstep(1.,2.1,length(p));
+    intensity *= 1. - signal * .46 * (1. - depth);
+  }
+`
+
+const varyings = `
+  varying vec3 tint;
+  varying float intensity;
+`
+
+export const particle =
+  varyings +
+  `
+  void main() {
+    vec2 xy = gl_PointCoord*2. - 1.;
+    float r2 = dot(xy,xy);
+    float halo = exp(-5.*r2);
+    float pin = exp(-24.*r2);
+    gl_FragColor = vec4((tint * (.55*halo+.7*pin) + vec3(.18*pin))*intensity,1.);
+  }
+`
+
+export const filament =
+  varyings +
+  `
+  void main() {
+    gl_FragColor = vec4(tint * intensity,1.);
+  }
+`

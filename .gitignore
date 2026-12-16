@@ -11,6 +11,11 @@
 /raw-photos/
 /source-materials/
 
+# Local design studies and generated review media (retained on disk)
+/docs/design/phase-01/
+/docs/phase-reports/assets/
+/.playwright-mcp/
+
 # Node / Next / test outputs
 /node_modules/
 /.next/
@@ -22,6 +27,9 @@
 *.tsbuildinfo
 next-env.d.ts
 *.log
+.vitest/
+.playwright/
+playwright/.cache/
 
 # Editor / OS
 .DS_Store

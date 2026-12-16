@@ -1,0 +1,180 @@
+'use client'
+
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { initialTier, slowerTier, type Tier } from './settings'
+import { chapters, chapterAt } from './chapters'
+
+const Renderer = lazy(() => import('./renderer'))
+const preference = 'digital-mind.static'
+type Mode = Tier | 'static' | 'reduced' | 'waiting' | 'unavailable'
+
+class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+function deviceTier() {
+  return initialTier(
+    window.innerWidth,
+    matchMedia('(pointer: coarse)').matches,
+    navigator.hardwareConcurrency,
+  )
+}
+
+export function Experience() {
+  const rail = useRef<HTMLDivElement>(null)
+  const input = useRef({ progress: 0, x: 0, y: 0 })
+  const [mode, setMode] = useState<Mode>('waiting')
+  const [ready, setReady] = useState(false)
+  const [active, setActive] = useState(false)
+  const manual = useRef(false)
+  const animated = mode === 'high' || mode === 'medium' || mode === 'low'
+
+  useEffect(() => {
+    const host = rail.current!
+    const sections = chapters.map(({ anchor }) => document.getElementById(anchor)!)
+    const links = document.querySelectorAll('.chapter-menu a')
+    const offsets: number[] = []
+    let current = -1
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const fine = matchMedia('(pointer: fine)')
+    try {
+      manual.current = localStorage.getItem(preference) === 'true'
+    } catch {
+      /* Storage is optional. */
+    }
+    function choose() {
+      setReady(false)
+      setMode(reduce.matches ? 'reduced' : manual.current ? 'static' : deviceTier())
+    }
+    const start = requestAnimationFrame(choose)
+    let visible = false
+    const visibility = () => setActive(visible && !document.hidden)
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      visibility()
+    })
+    observer.observe(host)
+    function scroll() {
+      const position = chapterAt(window.scrollY, offsets)
+      input.current.progress = position
+      const active = Math.round(position)
+      if (active !== current) {
+        links[current]?.removeAttribute('aria-current')
+        links[active]?.setAttribute('aria-current', 'location')
+        host.dataset.chapter = chapters[active].id
+        current = active
+      }
+      if (window.innerWidth <= 760 && !reduce.matches) {
+        // Let the form dip into the gap below departing copy on narrow screens.
+        const t = position % 1
+        const approach = position <= 1 ? position : 1 - 0.8 * 4 * t * (1 - t)
+        host.style.setProperty('--approach', String(approach))
+        host.toggleAttribute('data-departed', position > 0.05)
+      }
+    }
+    function measure() {
+      const top =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      sections.forEach((section, i) => {
+        offsets[i] = section.getBoundingClientRect().top + window.scrollY - top
+      })
+      scroll()
+      if (window.innerWidth <= 760) input.current.x = input.current.y = 0
+      setMode((current) => (current === 'high' ? deviceTier() : current))
+    }
+    const resize = new ResizeObserver(measure)
+    sections.forEach((section) => resize.observe(section))
+    function pointer(e: PointerEvent) {
+      if (e.pointerType !== 'mouse' || !fine.matches || window.innerWidth <= 760) return
+      input.current.x = (e.clientX / window.innerWidth) * 2 - 1
+      input.current.y = (e.clientY / window.innerHeight) * 2 - 1
+    }
+    function reset() {
+      input.current.x = input.current.y = 0
+    }
+    function lost() {
+      setMode('unavailable')
+    }
+    host.addEventListener('webglcontextlost', lost, true)
+    reduce.addEventListener('change', choose)
+    window.addEventListener('scroll', scroll, { passive: true })
+    window.addEventListener('pageshow', measure)
+    window.addEventListener('pointermove', pointer, { passive: true })
+    document.addEventListener('pointerleave', reset)
+    document.addEventListener('visibilitychange', visibility)
+    measure()
+    return () => {
+      cancelAnimationFrame(start)
+      observer.disconnect()
+      resize.disconnect()
+      host.removeEventListener('webglcontextlost', lost, true)
+      reduce.removeEventListener('change', choose)
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('pageshow', measure)
+      links[current]?.removeAttribute('aria-current')
+      window.removeEventListener('pointermove', pointer)
+      document.removeEventListener('pointerleave', reset)
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  }, [])
+
+  function toggle() {
+    manual.current = animated
+    try {
+      localStorage.setItem(preference, String(animated))
+    } catch {
+      /* Keep the in-page choice. */
+    }
+    setReady(false)
+    setMode(animated ? 'static' : deviceTier())
+  }
+
+  const fail = () => setMode('unavailable')
+  return (
+    <div
+      className="scene-rail"
+      ref={rail}
+      data-mode={mode}
+      data-live={animated && ready}
+      data-active={animated && active}
+    >
+      <div className="scene-stage">
+        <div className="hero-art-wrap">
+          {animated && (active || ready) && (
+            <div className="live-core" aria-hidden="true">
+              <SceneBoundary onFail={fail}>
+                <Suspense fallback={null}>
+                  <Renderer
+                    tier={mode}
+                    input={input}
+                    active={active}
+                    onReady={() => setReady(true)}
+                    onSlow={() => setMode(slowerTier(mode))}
+                    onFail={fail}
+                  />
+                </Suspense>
+              </SceneBoundary>
+            </div>
+          )}
+        </div>
+        {(animated || mode === 'static') && (
+          <button className="motion-switch" type="button" onClick={toggle}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+              <path d={animated ? 'M3 2h2.6v10H3zM8.4 2H11v10H8.4z' : 'M3 1L12 7L3 13z'} />
+            </svg>
+            {animated ? 'Pause motion' : 'Play motion'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

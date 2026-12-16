@@ -1,12 +1,14 @@
 # DESIGN.md — Digital Mind creative brief
 
-**Status:** agreed concept and proposed implementation direction; final mockups, typography and exact art composition require Phase 01 review. This is not a rendered design or a claim that visual work has already been completed.
+**Status** — Omar approved the design, HTML foundation, Living Core and full seven-state journey on 17 December 2026. Retain the procedural renderer and the accepted desktop, mobile and static compositions.
 
 ## Identity
 
 - Working title: The Digital Mind — a journey from curiosity to purpose.
-- Name: Omar Salauddin; candidate role line: Software Engineer · Product Builder · Cancer Survivor.
-- Tagline: Driven by curiosity. Shaped by adversity. Guided by purpose.
+- Name: Omar Salauddin.
+- Approved hero headline: “I build with curiosity. I rebuild with purpose.”
+- “Software Engineer · Product Builder” is approved for local preview only. Public role wording remains unapproved.
+- Display type: Space Grotesk. Body and interface type: Inter, subject to Phase 02 readability and performance review.
 - Values: curiosity (ice blue), resilience (quiet/dispersed connections), purpose (amber reconnection).
 - Impression: exceptional, intelligent, humane, resilient, sophisticated. Do not reduce Omar to his medical history.
 - Audience: recruiters, founders, engineers and collaborators.
@@ -30,7 +32,20 @@ A persistent WebGL scene on the narrative home route; accessible HTML typography
 | Border | #263343 |
 | Focus | #A6E6FF |
 
-Use premium geometric sans headlines, readable body sans and an optional restrained monospace for meaningful technical labels. Pick approved licensed/self-hosted fonts in Phase 01. Use responsive fluid type, comfortable reading widths, clear spacing rhythm, high contrast. Test actual contrast of text over visuals. Avoid colour-only interpretation.
+Use responsive fluid type, comfortable reading widths, clear focus and button styles. Font files are self-hosted under SIL Open Font License 1.1; the corresponding license texts travel with the files.
+
+## Phase 01 approved decisions
+
+- Keep the Living Core as the homepage direction and the Neural Universe as the separate mind exploration direction.
+- Keep the dark blue-and-amber identity, with the approved hero headline above and supporting copy consolidated to avoid repetition.
+- Use the revised responsive hero composition, including visible Living Core artwork and primary action at 360 px and 390 px.
+- Organize the Neural Universe into three labeled clusters. Use the six-chapter list as the mobile interaction alternative.
+- Keep project showcases purpose-led for Alongside, Rupo and Territory. Treat illustrations and descriptions as concepts until project status and claims are verified.
+- Keep the recruiter experience separate from the immersive homepage.
+- Use seven cinematic chapters: Consciousness, Curiosity, Architect, Interruption, Reconnection, Creations and Becoming. Three approved static studies cover Consciousness, Interruption and Becoming.
+- In the Phase 04 implementation, Interruption retains luminous blue knots while the centers of connections fade. Motion slows to 8% and amber returns in Reconnection. The owner can compare the [rendered and static chapters](docs/phase-reports/phase-04-review.html) with the original storyboard.
+
+See [the Phase 01 report](docs/phase-reports/phase-01-creative-direction.md) and [decision 0002](docs/decisions/0002-phase-01-design-system.md) for approval and evidence details.
 
 ## Required Phase 01 reference screens
 

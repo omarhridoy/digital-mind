@@ -1,20 +1,30 @@
 # PROGRESS.md — Digital Mind build ledger
 
-Last updated: 16 December 2026  
-State: planning / no code built  
-Next approved work: **Phase 00 — Project discovery and foundation** (when Omar starts the Codex task).
+Last updated: 17 December 2026
 
-No framework, dependencies, live website, visual mockups or deploys have been created in this starter. The design direction is agreed; approval of the actual comps occurs in Phase 01.
+State: **Phases 00–04 approved.**
 
-Use PROJECT.md §12 for each phase's detailed scope and definition of done. Update this ledger after each task using real evidence. “Ready for review” is not “Approved”.
+Next checkpoint: Omar authorized one local commit on `phase-04-cinematic-chapters` before Phase 05. Keep the review media and design studies on disk outside Git.
+
+The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
+files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
+strict TypeScript, local quality and test tools, lockfile, and CI workflow remain in the worktree.
+Desktop/mobile screenshots and exact checks are in
+`docs/phase-reports/phase-00-discovery-and-foundation.md`.
+The Windows toolchain installation and post-restart verification are recorded in
+`docs/phase-reports/phase-00-toolchain.md`; all four MCPs responded and the requested checks passed,
+with the favicon 404 and DevTools trace file restriction documented there.
+
+Use PROJECT.md §12 for each phase's detailed scope and definition of done. Update this ledger after
+each task using real evidence. “Ready for review” is not “Approved”.
 
 | Phase | Status | Evidence / blocker |
 | --- | --- | --- |
-| 00 Foundation | Not started | Inspect local Windows tooling, verify package versions and bootstrap. |
-| 01 Design | Not started | Concept agreed; approved desktop/mobile comps pending. |
-| 02 HTML/content | Not started | Approved content models, routes and static fallback pending. |
-| 03 Living Core | Not started | First technical vertical slice. |
-| 04 Choreography | Not started | Scroll/storyboard presets specified. |
+| 00 Foundation | Approved by owner | Foundation and toolchain checks passed as recorded in their reports. Remote CI remains unobserved because no Git remote is configured; toolchain warnings are documented. |
+| 01 Design | Approved by owner (17 Dec 2026) | Decisions locked in DESIGN.md and docs/decisions/0002-phase-01-design-system.md; review evidence and Interruption refinement are in docs/phase-reports/phase-01-creative-direction.md. |
+| 02 HTML/content | Approved by owner (17 Dec 2026) | Implementation and evidence are in docs/phase-reports/phase-02-html-content.md. Production excludes preview-only role/project copy and retains noindex. |
+| 03 Living Core | Approved by owner (17 Dec 2026) | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). No reproducible material resource leak. |
+| 04 Choreography | Approved by owner (17 Dec 2026) | [Gallery](docs/phase-reports/phase-04-review.html), [report](docs/phase-reports/phase-04-chapters.md) and [ADR 0004](docs/decisions/0004-cinematic-chapters.md). Phone views are emulations. |
 | 05 Professional/recruiter | Not started | Updated dates, résumé and public details needed. |
 | 06 Survivor story | Not started | Exact disclosure, photos and permission required. |
 | 07 Case studies | Not started | Three plans supplied; code/screens/current status unverified. |
@@ -27,11 +37,39 @@ Use PROJECT.md §12 for each phase's detailed scope and definition of done. Upda
 
 ## Current decisions
 
+- Omar approved Phase 00 on 16 December 2026 and Phases 01–04 on 17 December 2026.
+- Locked Phase 01 decisions: Living Core home and Neural Universe mind directions; dark blue-and-amber identity; “I build with curiosity. I rebuild with purpose.”; Space Grotesk display and Inter body/interface text subject to readability/performance review; revised responsive hero; three graph clusters with a mobile chapter-list fallback; purpose-led Alongside/Rupo/Territory concepts; separate recruiter view; seven chapters and three static keyframe studies.
+- “Software Engineer · Product Builder” is approved for local preview only. It is not approved for production/public output. Redundant supporting copy was removed in Phase 02.
+- Phase 04 keeps Interruption quiet while preserving visible blue junctions and a matching static pose. The owner accepted the result.
+- Phase 01 evidence remains under `docs/design/phase-01/` and `docs/phase-reports/phase-01-creative-direction.md`. It introduced no application dependencies or final interactive 3D experience.
 - Codex VS Code extension, local working directory; Omar reviews and authorises Git operations.
 - One phase per review cycle; private Git repo preferred.
-- No final visual assets or medical content are pre-approved for deployment.
+- No medical story, résumé, contact detail, career evidence, project status or achievement is approved for public release.
 - Use no paid backend, analytics, AI, GitHub API or public deployment in foundation.
-- Foundation should use compatible current tools and a single lockfile; exact versions to discover.
+- npm is the package manager; Node.js 24.22.3 is pinned in `.nvmrc`; exact app and tool versions are recorded in `docs/decisions/0001-foundation-stack.md`.
+- Phases 03 and 04 use Three.js 0.187.0 with matching TypeScript declarations and React Three Fiber 9.8.2. Native scrolling drives one persistent renderer. No packages changed in Phase 04.
+- Phase 00 CI is configured but not remotely executed because the repository has no GitHub remote.
+- Phase 00 toolchain verification confirmed live Context7, Playwright, Chrome DevTools, and Blender MCP connections, read-only Blender scene access, route screenshots, and local quality checks. See `docs/phase-reports/phase-00-toolchain.md`.
+- The private claim/asset checklist, project status register, and owner questions are under ignored `private/planning/`; they are not part of the deployable app.
+- Phase 02 used the existing dependencies only. A production-artifact scan confirmed the role line and draft project copy are absent from `.next/server` and `.next/static`; see the Phase 02 report.
+
+## Phase 03 checkpoint
+
+- Phase 03 was developed on `phase-03-living-core`. [Decision 0003](docs/decisions/0003-living-core.md) records the renderer boundary, seeded geometry, motion choice, native scroll and adaptive quality. No commit, push or deployment.
+- `npm run check` passed, including 13 unit tests. `npm run build` passed. `npm run test:e2e` passed 27 browser cases with one expected desktop skip. Checks covered the live shader, keyboard links, motion preference, context loss, missing WebGL, no JavaScript, resizing, history, navigation and offscreen pause.
+- The AMD Radeon laptop GPU recorded 60 fps at 1440 × 900 and both emulated phone sizes. SwiftShader recorded 40.55 fps on desktop. All three presets used two draw calls. See the report for time, memory, device limitations and profiling commands.
+- The upstream Fiber clock warning is non-blocking. The preview retains `noindex`. Role and draft project wording are still development-only. The Curiosity text comes from the approved Mind data.
+- Omar accepted the composition, sculpture, palette, fallback and first transition. Three 240-cycle runs and a WebGL handle probe passed before Phase 04 began. Heap growth tapered, listener counts settled and all 482 animated contexts were released across both runs. See the [closeout](docs/phase-reports/phase-03-closeout.md).
+
+## Phase 04 checkpoint
+
+- One renderer carries seven chapter presets, six reversible transitions and a chapter menu. The approved Mind descriptions remain the only chapter text. All five additional static poses came from the same renderer. The separate recruiter route remains HTML-only.
+- The [review gallery](docs/phase-reports/phase-04-review.html) includes three recordings and 42 still captures of the development preview. The [Phase 04 report](docs/phase-reports/phase-04-chapters.md) contains commands, measurements and limitations.
+- `npm run check` passed all 15 unit cases plus lint and type checking. `npm run build` passed. `npm run test:e2e` passed 34 cases with two intentional mobile-only skips on desktop. Lighthouse Accessibility and Best Practices scored 100. Crawlability failed as expected under `noindex`.
+- A 24-second Radeon pass over all chapters in both directions measured 59.92 fps desktop and 60 fps at both emulated phone widths. Each frame used two draws. No additional geometry uploaded while scrolling. The seven-state lifetime audit released all 482 animated contexts, with stable post-warm-up node and listener counts.
+- Browser checks cover actual shader positions, same-canvas identity, 360px touch, 390px emulation, desktop, history, static mode and context loss. A sticky gradient that intercepted footer links was contained. Mobile chapter jumps are immediate to prevent focus scrolling from interrupting navigation.
+- Omar approved all seven states and the existing architecture. Non-blocking refinements include more selective connection disruption in Interruption, clearer Creations branch associations, extra depth within budget, physical phone testing before production approval and follow-up of the upstream Three.js Clock deprecation.
+- The local Git review found a single shared baseline across phase branches. A single integrated checkpoint captures the reviewed implementation. Historical screenshots, recordings and design explorations stay on disk outside Git. The private master specification was already tracked and must remain private.
 
 ## Phase report template
 

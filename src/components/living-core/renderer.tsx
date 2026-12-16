@@ -1,0 +1,141 @@
+import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { AdditiveBlending, type Group, type ShaderMaterial } from 'three'
+import { blend, frameMonitor, tiers, type Input, type Tier } from './settings'
+import { chapters, last } from './chapters'
+import { terraces, shoots, crown } from './forms'
+import { particle, filament, vertex } from './shaders'
+import { buildStructure, knots } from './structure'
+
+type Props = {
+  tier: Tier
+  input: RefObject<Input>
+  active: boolean
+  onReady: () => void
+  onSlow: () => void
+  onFail: () => void
+}
+
+const options = { alpha: false, antialias: false, depth: false, stencil: false }
+const lens = { position: [0, 0, 4.35] as [number, number, number], fov: 38, near: 0.1, far: 20 }
+
+function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
+  const group = useRef<Group>(null)
+  const { points, lines } = useMemo(() => buildStructure(tier), [tier])
+  const monitor = useRef(frameMonitor())
+  useEffect(() => {
+    monitor.current = frameMonitor()
+  }, [tier, active])
+  const dots = useRef<ShaderMaterial>(null)
+  const threads = useRef<ShaderMaterial>(null)
+  const ready = useRef(false)
+  const uniforms = useMemo(
+    () => ({
+      clockTime: { value: 0 },
+      signal: { value: 0 },
+      pixelScale: { value: 1 },
+      chapter: { value: 0 },
+      motion: { value: 1 },
+      source: { value: knots },
+      terraces: { value: terraces },
+      shoots: { value: shoots },
+      crown: { value: crown },
+    }),
+    [],
+  )
+
+  // Take over the final draw to catch driver errors and reveal only a rendered frame.
+  useFrame(({ gl, camera, size, scene }, delta) => {
+    const core = group.current
+    if (!core || !active || !dots.current || !threads.current) return
+    const { x, y, progress: position } = input.current
+    const index = Math.min(last - 1, Math.floor(position))
+    const from = chapters[index],
+      to = chapters[index + 1],
+      progress = position - index
+    const motion = blend(from.motion, to.motion, progress)
+    const dt = Math.min(delta, 0.06)
+    const ease = 1 - Math.exp(-dt * 4)
+    const t: number = dots.current.uniforms.clockTime.value + dt * motion
+    const width = size.width
+    const mobile = window.innerWidth <= 760
+    const fit = Math.max(0.91, ((mobile ? 2.96 : 3.08) * size.height) / (width * 2.98))
+    const scale = gl.getPixelRatio() * Math.min(1.22, Math.max(0.71, size.height / (680 * fit)))
+    const signal = blend(from.signal, to.signal, progress)
+    const a = dots.current.uniforms,
+      b = threads.current.uniforms
+    a.clockTime.value = b.clockTime.value = t
+    a.chapter.value = b.chapter.value = position
+    a.motion.value = b.motion.value = motion
+    a.signal.value = b.signal.value = signal
+    a.pixelScale.value = b.pixelScale.value = scale
+    core.rotation.x += ((-y * 0.09 + Math.sin(t * 0.29) * 0.05) * motion - core.rotation.x) * ease
+    core.rotation.y += ((x * 0.14 + Math.sin(t * 0.24) * 0.12) * motion - core.rotation.y) * ease
+    core.rotation.z = blend(from.turn, to.turn, progress) + 0.024 * Math.sin(t * 0.37) * motion
+
+    const z = blend(from.depth, to.depth, progress) * fit
+    const visibleWidth = (z * 0.6887 * width) / size.height
+    camera.position.set(
+      blend(from.x, to.x, progress) - (mobile ? 0 : 0.105) * visibleWidth,
+      blend(from.y, to.y, progress),
+      z,
+    )
+    try {
+      gl.render(scene, camera)
+    } catch {
+      onFail()
+      return
+    }
+    if (!ready.current && gl.info.render.calls > 0 && !gl.getContext().isContextLost()) {
+      ready.current = true
+      onReady()
+    }
+    if (monitor.current(delta * 1000)) onSlow()
+  }, 1)
+
+  const material = {
+    uniforms,
+    vertexShader: vertex,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    toneMapped: false,
+  }
+  return (
+    <group ref={group}>
+      <lineSegments key={tier + '-lines'} frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[lines.positions, 3]} />
+          <bufferAttribute attach="attributes-light" args={[lines.light, 3]} />
+          <bufferAttribute attach="attributes-route" args={[lines.route, 4]} />
+        </bufferGeometry>
+        <shaderMaterial ref={threads} {...material} fragmentShader={filament} />
+      </lineSegments>
+      <points key={tier + '-points'} frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[points.positions, 3]} />
+          <bufferAttribute attach="attributes-light" args={[points.light, 3]} />
+          <bufferAttribute attach="attributes-route" args={[points.route, 4]} />
+        </bufferGeometry>
+        <shaderMaterial ref={dots} {...material} fragmentShader={particle} />
+      </points>
+    </group>
+  )
+}
+
+export default function Renderer(props: Props) {
+  return (
+    <Canvas
+      camera={lens}
+      gl={options}
+      dpr={[1, tiers[props.tier].dpr]}
+      frameloop={props.active ? 'always' : 'never'}
+      onCreated={({ gl }) => {
+        gl.debug.onShaderError = props.onFail
+      }}
+    >
+      <Sculpture {...props} />
+    </Canvas>
+  )
+}

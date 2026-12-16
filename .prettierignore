@@ -1,0 +1,13 @@
+AGENTS.md
+DESIGN.md
+PROJECT.md
+PROGRESS.md
+README.md
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+private/
+package-lock.json

@@ -3,9 +3,12 @@
 **Owner:** Mohammad Omar Salauddin (public display name: Omar Salauddin)  
 **Working title:** The Digital Mind  
 **Narrative:** A journey from curiosity to purpose  
-**Primary tagline:** Driven by curiosity. Shaped by adversity. Guided by purpose.  
-**Version:** 1.1 — Codex starter edition, 16 December 2026  
-**Status:** Approved creative direction; implementation not started.  
+**Primary headline:** I build with curiosity. I rebuild with purpose.
+
+**Version:** 1.5 — Phase 04 cinematic chapter system, 17 December 2026
+
+**Status:** Phases 00–04 approved. No public release approved.
+
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
 
@@ -160,7 +163,9 @@ The private repositories have not been inspected. Keep these inputs in a private
 
 ## 3. Narrative and site map
 
-Nine cinematic chapters in the agreed revised story order. Work is introduced after the personal story for the emotional narrative, but visitors must never have to follow that order to reach it. Use normal accessible HTML headings and actual routes/anchors; chapter numbers are planning labels, not obligatory visible decoration.
+**Approved Phase 04 sequence.** The seven states in [ADR 0004](docs/decisions/0004-cinematic-chapters.md) govern the current homepage. The nine-part editorial outline below remains planning context for later content decisions. The two additional stops do not add cinematic states or authorize disclosure.
+
+Work is introduced after the personal story for the emotional narrative, but visitors must never have to follow that order to reach it. Use normal accessible HTML headings and actual routes/anchors. Chapter numbers are planning labels.
 
 | Chapter / anchor | Purpose | 3D state | Content and CTA |
 | --- | --- | --- | --- |
@@ -724,12 +729,12 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 
 **Goal:** Create a dedicated portfolio repo and establish a clean baseline plus evidence/decision register. Do not build the 3D experience yet.
 
-- [ ] Confirm intended workspace/new repo; read existing `AGENTS.md`, `CLAUDE.md`, README, package files and current Git status before editing.
-- [ ] Copy this spec into the private project root; preserve uploaded plans in a separate private reference location, not the public app bundle. Make a sanitised spec if later making the repository public.
-- [ ] Choose compatible Next.js, React, TypeScript, Three/R3F versions via current official docs; record initial architecture decisions. Scaffold or adapt Next.js App Router, strict TS, CSS/tokens, ESLint, Prettier, Vitest, Playwright; no unnecessary services.
-- [ ] Add package lock, Node version/config, README local Windows/VS Code setup (and CI instructions), `.gitignore`, environment template, check/build scripts and CI workflow. Avoid a second lockfile.
-- [ ] Create private claim/asset approval checklist, project status register and outstanding owner questions from §§2, 5, 14. Record confirmed and unverified content.
-- [ ] Record two routes for the initial smoke test (home and recruiter or work) and baseline viewport/device plan.
+- [x] Confirm intended workspace/new repo; read existing `AGENTS.md`, `CLAUDE.md`, README, package files and current Git status before editing.
+- [x] Copy this spec into the private project root; preserve uploaded plans in a separate private reference location, not the public app bundle. Make a sanitised spec if later making the repository public.
+- [x] Choose compatible Next.js, React, TypeScript, Three/R3F versions via current official docs; record initial architecture decisions. Scaffold or adapt Next.js App Router, strict TS, CSS/tokens, ESLint, Prettier, Vitest, Playwright; no unnecessary services.
+- [x] Add package lock, Node version/config, README local Windows/VS Code setup (and CI instructions), `.gitignore`, environment template, check/build scripts and CI workflow. Avoid a second lockfile.
+- [x] Create private claim/asset approval checklist, project status register and outstanding owner questions from §§2, 5, 14. Record confirmed and unverified content.
+- [x] Record two routes for the initial smoke test (home and recruiter or work) and baseline viewport/device plan.
 
 **Done when:** clean install works, local dev and production build start, baseline route renders, lint/typecheck/tests and CI pass or are honestly documented as pending a configured remote. No sensitive data in tracked files. Omar can run the repo from VS Code.  
 **Review artifact:** repo tree, setup commands, decision log and initial preview screenshot.  
@@ -739,59 +744,61 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 
 **Goal:** Agree the art direction before implementing shaders or all pages.
 
-- [ ] Translate the Living Core + Neural Universe direction into one key desktop hero and one mobile hero reference; design with original art/procedural sketches, not copied sites.
-- [ ] Design Work index/card and one mind detail panel in the same visual system. Preview cinematic chapter rhythm and recruiter layout, with actual longest content and statuses.
-- [ ] Choose typography, tokens, spacing, responsive grid, media aspect ratios, focus and button styles; test contrast against bright 3D backgrounds.
-- [ ] Storyboard the major camera/colour changes (home, curiosity, architect, interruption, reconnection, creations, becoming) with static versions. Establish visual intent for Alongside/Rupo/Territory.
-- [ ] Agree navigation labels, concise copy tone and mobile layout. No forced intro or redundant design text.
+- [x] Translate the Living Core + Neural Universe direction into one key desktop hero and one mobile hero reference; design with original art/procedural sketches, not copied sites.
+- [x] Design Work index/card and one mind detail panel in the same visual system. Preview cinematic chapter rhythm and recruiter layout, with actual longest content and statuses.
+- [x] Choose typography, tokens, spacing, responsive grid, media aspect ratios, focus and button styles; test contrast against bright 3D backgrounds.
+- [x] Storyboard the major camera/colour changes (home, curiosity, architect, interruption, reconnection, creations, becoming) with static versions. Establish visual intent for Alongside/Rupo/Territory.
+- [x] Agree navigation labels, concise copy tone and mobile layout. No forced intro or redundant design text.
 
 **Done when:** Omar approves hero/overall identity and mobile trade-offs; text remains legible on the reference images; visual hierarchy and CTA placement are clear; static mode is credible.  
 **Review artifact:** desktop/mobile comps, tokens, chapter storyboard, approved font/source notes.  
-**Needs decision:** exact fonts, final colours and hero composition. These design choices are not locked by the initial hex suggestions.
+**Owner decision:** Approved 17 December 2026. Locked details are in DESIGN.md and ADR 0002. Interruption keyframe visibility is a non-blocking refinement for Phase 04.
 
 ### Phase 02 — Real HTML website and content foundation
 
 **Goal:** Build a functional, conventional skeleton that will remain usable if the 3D experience fails.
 
-- [ ] Implement typed approved-only content schemas for profile, experience, project, skills, story, navigation and proposed graph. Content validation tests; draft data excluded from public builds.
-- [ ] Build accessible header/nav, responsive menu, page sections, direct anchor/deep links, recruiter route skeleton, Work index and case study template. No empty public links: only route to approved available content.
-- [ ] Build static hero and fallback artwork, Work CTA, footer/contact placeholders held unpublished until verified.
-- [ ] Add initial title/description/Open Graph, semantic landmarks, focus/skip navigation and reduced-motion preference support. Start with normal scrolling.
-- [ ] Add page/route tests and basic axe/keyboard checks; test no-WebGL route rendering. Use explicitly marked demo data in local previews only.
+- [x] Implement typed approved-only content schemas for profile, experience, project, skills, story, navigation and proposed graph. Content validation tests; draft data excluded from public builds.
+- [x] Build accessible header/nav, responsive menu, page sections, direct anchor/deep links, recruiter route skeleton, Work index and case study template. No empty public links: only route to approved available content.
+- [x] Build static hero and fallback artwork, Work CTA and footer; keep contact details unpublished until verified.
+- [x] Add initial title/description/Open Graph, semantic landmarks, focus/skip navigation and reduced-motion preference support. Start with normal scrolling.
+- [x] Add page/route tests and basic accessibility/keyboard checks; test no-WebGL route rendering. Use explicitly marked demo data in local previews only.
 
-**Done when:** name, role and Work are accessible without waiting for JS/3D; every link navigates correctly; route templates and content schemas support all case studies; mobile menu and keyboard work; tests pass. No placeholder claims in public content.  
-**Review artifact:** working accessible preview at 390px and 1440px, route map and sample schema.  
-**Needs decision:** confirm provisional name/role wording; accept static/responsive layout.
+**Done when:** the local preview renders the approved name, headline and preview-only role without waiting for JS/3D; every available link navigates correctly; route templates and schemas support the approved concepts; mobile menu and keyboard work; checks pass. The production build contains no unapproved role or project content.
+
+**Review artifact:** working accessible preview at 360px, 390px and 1440px, route map, validated content schema and [Phase 02 report](docs/phase-reports/phase-02-html-content.md).
+
+**Owner review:** Approved 17 December 2026. Public role wording, public project claims and publication remain gated.
 
 ### Phase 03 — Living Core vertical slice
 
 **Goal:** Nail the signature visual and performance before adding nine cinematic states. Deliver one memorable, fully working interactive scene, one scroll transition, and the same Work CTA as Phase 02.
 
-- [ ] Add a lazy client-only R3F canvas with error boundary and static fallback. Render procedural original living core with deterministic seed, efficient point/instanced geometry and shader-based motion.
-- [ ] Establish camera preset and blue palette, restrained glow, depth and desktop pointer response; pointer input disabled or appropriate on touch/reduced mode.
-- [ ] Add a single home → Curiosity transition using a chapter controller; native scroll remains functional in either direction. Validate direct jump, resize and browser back.
-- [ ] Detect reduced motion and support explicit static/experience preference; stop/unmount unnecessary animation on tab visibility, route changes and static mode.
-- [ ] Benchmark quality presets on desktop and mobile; profile draw calls/frame time and memory; add lower tier and context-loss fallback. Record initial GPU/JS budgets.
-- [ ] Write tests for core configuration, interpolation/clamping, fallback and scroll targeting; inspect visual screenshot with longest hero copy.
+- [x] Add a lazy client-only R3F canvas with error boundary and static fallback. Render procedural original living core with deterministic seed, efficient point/instanced geometry and shader-based motion.
+- [x] Establish camera preset and blue palette, restrained glow, depth and desktop pointer response. Disable pointer input on touch and reduced motion.
+- [x] Add a single home → Curiosity transition using a chapter controller. Keep native scroll functional in either direction. Validate direct jump, resize and browser back.
+- [x] Detect reduced motion and support explicit static/experience preference. Stop unnecessary animation on tab visibility, route changes and static mode.
+- [x] Benchmark quality presets on desktop and emulated mobile. Profile draw calls, frame time and memory. Add a lower tier and context-loss fallback. Record initial GPU and JS budgets. Physical phone results remain outstanding.
+- [x] Write tests for core configuration, interpolation/clamping, fallback and scroll targeting. Inspect visual screenshot with longest hero copy.
 
 **Done when:** the hero captivates and the actual page instantly communicates role and work; transition is smooth without trapping scroll; no WebGL path remains beautiful and usable; measured quality report provides a go/no-go for expanding scene.  
 **Review artifact:** short capture of desktop and mobile, performance notes, static-mode capture, list of remaining visual issues.  
-**Needs decision:** approve procedure-based core look and intensity; adjust scope if weak-device performance is inadequate.
+**Owner decision** — Omar approved the Living Core composition, sculpture, colors, static alternative and first transition on 17 December 2026. The [technical closeout](docs/phase-reports/phase-03-closeout.md) passed before expansion.
 
 ### Phase 04 — Full cinematic chapter system
 
 **Goal:** Extend the proven core into the narrative journey using one controller and tested scene presets.
 
-- [ ] Implement data-driven chapter presets and camera targets for all home chapters; add progress/palette/core transitions and stable scene composition on reverse scroll.
-- [ ] Implement Architect branching, Interruption quieting, Reconnection gold integration, Creations branches and Becoming full network.
-- [ ] Keep all content and action controls accessible; header nav and anchors jump to correct section and scene; no intro blocking.
-- [ ] Make reduced motion skip transitions and technical mode disable the scene. On mobile, use simple smaller effects and content-first layout.
-- [ ] Ensure per-frame logic uses refs/uniforms, no state update loops/per-frame allocation; clean ScrollTrigger, resize and pointer listeners.
-- [ ] Test repeated jumps, history, route switches, resize, direct hash load, no-WebGL, reduced motion, keyboard and touch.
+- [x] Implement all seven presets, camera targets and reversible palette and structure transitions.
+- [x] Implement Architect branching, Interruption quieting, Reconnection gold integration, Creations branches and Becoming full network.
+- [x] Keep content and action controls accessible with direct native anchors and a chapter menu.
+- [x] Skip transitions for reduced motion, keep recruiter mode independent, and adapt rendering on mobile.
+- [x] Keep frame logic in refs and uniforms. Clean up observers and input listeners. No ScrollTrigger dependency.
+- [x] Test repeated jumps, history, route switches, resize, direct hash load, no-WebGL, reduced motion, keyboard and emulated touch.
 
 **Done when:** the complete journey can be scrolled naturally, transitions support the content instead of competing with it, and all route/anchor paths work with both visuals on and off.  
 **Review artifact:** storyboard versus actual scroll recording; visual/motion QA checklist.  
-**Needs decision:** Omar approves transition pacing, degree of emotional emphasis and space allocated to professional content.
+**Owner decision** — Omar approved all seven states, structural transformations, palette progression, responsive and static alternatives and the evolved Becoming sculpture on 17 December 2026. Retain the current renderer. Follow-ups are recorded in the Phase 04 report.
 
 ### Phase 05 — The Architect, skills and recruiter mode
 
@@ -999,11 +1006,11 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 
 | Phase | Status | Evidence / notes |
 | --- | --- | --- |
-| 00 Discovery/foundation | Not started | This specification is initial planning only. |
-| 01 Design system | Not started | Creative direction agreed; visual comps pending. |
-| 02 HTML/content | Not started | Content drafts and source register in this document. |
-| 03 Living Core | Not started | First technical vertical slice. |
-| 04 Choreography | Not started | Presets described above. |
+| 00 Discovery/foundation | Approved by owner | Phase 00 foundation and local toolchain results are recorded in the phase reports; remote CI was not observed because no remote is configured. |
+| 01 Design system | Approved by owner, 17 Dec 2026 | Living Core + Neural Universe, dark blue/amber identity, typography, responsive hero, mobile chapter list, purpose-led project direction, recruiter view and seven chapters are recorded in DESIGN.md, decision 0002 and the Phase 01 report. Interruption keyframe visibility is a non-blocking refinement for Phase 04. |
+| 02 HTML/content | Approved by owner, 17 Dec 2026 | Semantic routes, typed content validation, local-only role/project preview, responsive artwork and route/keyboard tests are recorded in `docs/phase-reports/phase-02-html-content.md`. Production output excludes drafts and retains `noindex`. |
+| 03 Living Core | Approved by owner, 17 Dec 2026 | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). Physical phones remain untested. |
+| 04 Choreography | Approved by owner, 17 Dec 2026 | [Seven-state gallery](docs/phase-reports/phase-04-review.html) and [validation](docs/phase-reports/phase-04-chapters.md). |
 | 05 Experience/recruiter | Not started | Updated resume/role dates needed. |
 | 06 Survivor story | Not started | Consent and photo selection pending. |
 | 07 Work/case studies | Not started | Three plans reviewed; verify code/screens/status. |
@@ -1018,6 +1025,10 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 
 - 1.0 (16 Dec 2026): baseline project specification based on portfolio discussions, résumé and Alongside, Rupo and Territory plans. No website implementation or production claims.
 - 1.1 (16 Dec 2026): Codex VS Code starter edition; added persistent guidance, design/progress files and phased local workflow. No implementation progress.
+- 1.2 (17 Dec 2026): recorded Omar's Phase 01 approval and began the approved Phase 02 HTML/content foundation. Role wording is approved only for local preview; public claims remain gated.
+- 1.3 (17 Dec 2026): Phase 02 HTML/content foundation is ready for owner review; production privacy, quality checks, browser routes and performance results are recorded in the Phase 02 report. No Phase 03 work or release.
+- 1.4 (17 Dec 2026): Omar approved Phase 02 and authorized Phase 03. The Living Core and first transition are ready for review. Phase 04 remains gated.
+- 1.5 (17 Dec 2026) — Omar approved Phase 03 and authorized Phase 04 after technical closeout. The seven approved states now share one renderer. Owner review is pending.
 - Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
 
 ## 16. Paste-ready prompt for Codex in VS Code

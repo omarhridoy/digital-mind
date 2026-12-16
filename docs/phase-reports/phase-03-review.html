@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Living Core · Phase 03 review</title>
+    <style>
+      @font-face {
+        font-family: Display;
+        src: url(../../public/fonts/space-grotesk-latin-variable.woff2);
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(../../public/fonts/inter-latin-variable.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 88rem;
+        padding: clamp(1rem, 5vw, 4rem);
+        background: #080b12;
+        color: #f3f5f7;
+        font:
+          1rem/1.55 Inter,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      small {
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        color: #76dbff;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Display, sans-serif;
+        letter-spacing: -0.045em;
+        font-weight: 500;
+        line-height: 1.1;
+      }
+      h1 {
+        font-size: clamp(3rem, 6vw, 5rem);
+        margin: 0.5rem 0 0;
+      }
+      span {
+        color: #e8b76b;
+      }
+      h2 {
+        font-size: clamp(1.9rem, 4vw, 3.25rem);
+        margin: 3.5rem 0 0;
+      }
+      h3 {
+        font-size: 1.5rem;
+      }
+      p {
+        color: #b7c7da;
+        max-width: 68ch;
+      }
+      a {
+        color: #76dbff;
+        text-underline-offset: 0.25rem;
+      }
+      a:focus-visible,
+      video:focus-visible {
+        outline: 2px solid #a6e6ff;
+        outline-offset: 5px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 3.46fr) minmax(0, 1fr);
+        gap: clamp(0.8rem, 3vw, 2.5rem);
+        margin-top: 2rem;
+      }
+      figure {
+        margin: 0;
+      }
+      img,
+      video {
+        display: block;
+        width: 100%;
+        outline: 1px solid #263343;
+        background: #080b12;
+      }
+      figcaption {
+        margin-top: 0.75rem;
+        color: #b7c7da;
+        font-size: 0.875rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      @media (max-width: 760px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        figure + figure {
+          max-width: 21rem;
+          margin: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>Omar Salauddin · Phase 03 · Private review</small>
+        <h1>Living <span>Core</span></h1>
+      </div>
+      <a href="http://localhost:3000/">Open local preview ↗</a>
+    </header>
+    <main>
+      <p>
+        Watch the blue node at the upper right. As the page scrolls, that node comes forward and the
+        chapter changes to Curiosity. On the phone layout the core rises above the chapter text.
+      </p>
+      <div class="pair">
+        <figure>
+          <video
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            aria-label="Desktop pointer motion and scroll to Curiosity, silent"
+            poster="assets/phase-03-desktop-home.png"
+            src="assets/phase-03-desktop.webm"
+          ></video>
+          <figcaption>Desktop · 1440 × 900 · Simulated mouse movement and scroll</figcaption>
+        </figure>
+        <figure>
+          <video
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            aria-label="Mobile scroll to Curiosity, silent"
+            poster="assets/phase-03-mobile-390-home.png"
+            src="assets/phase-03-mobile-390.webm"
+          ></video>
+          <figcaption>Emulated phone · 390 × 844</figcaption>
+        </figure>
+      </div>
+      <nav aria-label="Full size screenshots">
+        <a href="assets/phase-03-desktop-home.png">Desktop hero</a
+        ><a href="assets/phase-03-desktop-curiosity.png">Desktop Curiosity</a
+        ><a href="assets/phase-03-mobile-390-home.png">390 px hero</a
+        ><a href="assets/phase-03-mobile-390-curiosity.png">390 px Curiosity</a
+        ><a href="assets/phase-03-mobile-360-home.png">360 px hero</a>
+      </nav>
+      <h2>Static artwork</h2>
+      <p>
+        Reduced motion uses the approved still and a closer crop. The same images cover missing
+        WebGL and context loss. Select a still to see it at full size.
+      </p>
+      <div class="pair">
+        <figure>
+          <a href="assets/phase-03-desktop-static.png"
+            ><img
+              loading="lazy"
+              alt="Desktop hero with static Living Core"
+              src="assets/phase-03-desktop-static.png"
+          /></a>
+        </figure>
+        <figure>
+          <a href="assets/phase-03-mobile-390-static.png"
+            ><img
+              loading="lazy"
+              alt="Mobile hero with static Living Core"
+              src="assets/phase-03-mobile-390-static.png"
+          /></a>
+        </figure>
+      </div>
+      <div class="pair">
+        <figure>
+          <a href="assets/phase-03-desktop-static-curiosity.png"
+            ><img
+              loading="lazy"
+              alt="Desktop Curiosity with a close-up of the static network"
+              src="assets/phase-03-desktop-static-curiosity.png"
+          /></a>
+        </figure>
+        <figure>
+          <a href="assets/phase-03-mobile-390-static-curiosity.png"
+            ><img
+              loading="lazy"
+              alt="Mobile Curiosity with static detail above the heading"
+              src="assets/phase-03-mobile-390-static-curiosity.png"
+          /></a>
+        </figure>
+      </div>
+      <nav aria-label="Additional review evidence">
+        <a href="assets/phase-03-mobile-360-static.png">360 px static hero</a
+        ><a href="phase-03-living-core.md">Measurements and checks</a>
+      </nav>
+    </main>
+  </body>
+</html>

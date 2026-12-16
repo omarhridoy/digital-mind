@@ -1,0 +1,159 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { getSiteContent } from '@/content'
+import { ProjectCard } from '@/components/project-card'
+import { Experience } from '@/components/living-core/experience'
+import { chapters, type ChapterId } from '@/components/living-core/chapters'
+import './journey.css'
+
+function Still({ id }: { id: ChapterId }) {
+  const hero = id === 'home'
+  const detail = id === 'curiosity'
+  return (
+    <div className={detail ? 'still-frame still-detail' : 'still-frame'} aria-hidden={!hero}>
+      <div className="hero-art-wrap">
+        <Image
+          className="hero-art"
+          src={hero || detail ? '/images/living-core.webp' : '/images/' + id + '.webp'}
+          alt={
+            hero
+              ? 'An asymmetric living network of ice-blue filaments and amber pathways against deep blue-black space.'
+              : ''
+          }
+          width={hero || detail ? 1536 : 921}
+          height={hero || detail ? 1024 : 793}
+          sizes="(max-width: 760px) 100vw, 64vw"
+          preload={hero}
+        />
+      </div>
+    </div>
+  )
+}
+
+export default async function HomePage() {
+  const { profile, projects, mind } = await getSiteContent()
+
+  return (
+    <main id="main">
+      <div className="journey">
+        <Experience />
+        <section id="home" className="hero" aria-labelledby="hero-title">
+          <span className="chapter-alias" id="consciousness" />
+          <Still id="home" />
+          <div className="page-shell">
+            <div className="hero-copy">
+              <p className="eyebrow hero-eyebrow">
+                <span className="signal-dot" aria-hidden="true" />
+                {profile.displayName}
+              </p>
+              <h1 id="hero-title" aria-label={profile.headline}>
+                I build with <span className="word-ice">curiosity.</span>
+                <br />I rebuild with <span className="word-amber">purpose.</span>
+              </h1>
+              {profile.roleLine ? <p className="role-line">{profile.roleLine}</p> : null}
+              <div className="hero-actions">
+                <Link className="button button-primary" href="/work">
+                  Explore the work <span aria-hidden="true">↗</span>
+                </Link>
+                <Link className="button button-quiet" href="/mind">
+                  Enter the mind <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            </div>
+            <a className="scroll-cue" href="#curiosity">
+              <span aria-hidden="true">↓</span> Scroll to explore
+            </a>
+          </div>
+        </section>
+        {chapters.slice(1).map(({ id, anchor, label }, i) => {
+          const node = mind.nodes.find((item) => item.id === id)!
+          const next = chapters[i + 2]
+          return (
+            <section
+              key={id}
+              className={'chapter ' + id}
+              id={anchor}
+              aria-labelledby={id + '-title'}
+            >
+              {id !== anchor && <span className="chapter-alias" id={id} />}
+              <Still id={id} />
+              <div className="page-shell">
+                <div className="chapter-copy">
+                  <p className="eyebrow">
+                    0{i + 2} / 07 <span aria-hidden="true" /> The Digital Mind
+                  </p>
+                  <h2 id={id + '-title'}>{label}</h2>
+                  <p>{node.description}</p>
+                  {id === 'creations' && projects.length > 0 && (
+                    <ul className="concept-links" aria-label="Project concepts">
+                      {projects.map((project) => (
+                        <li key={project.id}>
+                          <Link href={'/work/' + project.slug}>{project.title}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="chapter-actions">
+                    {next && (
+                      <a className="text-link" href={'#' + next.anchor}>
+                        {next.label}
+                        <span aria-hidden="true">↓</span>
+                      </a>
+                    )}
+                    {(!next || id === 'curiosity') && (
+                      <a className="text-link" href="#selected-work">
+                        {next ? 'Continue to work' : 'See selected work'}{' '}
+                        <span aria-hidden="true">↓</span>
+                      </a>
+                    )}
+                    {!next && (
+                      <a className="text-link" href="#home">
+                        Back to start <span aria-hidden="true">↑</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )
+        })}
+      </div>
+      <div className="page-shell">
+        <section
+          className="content-section work-preview"
+          id="selected-work"
+          aria-labelledby="work-title"
+        >
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Selected work</p>
+              <h2 id="work-title">Ideas made for people.</h2>
+            </div>
+            <Link className="text-link" href="/work">
+              View all work <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          {projects.length > 0 ? (
+            <div className="project-grid">
+              {projects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          ) : (
+            <p className="empty-state">Project details are held for review before publication.</p>
+          )}
+        </section>
+
+        <section className="mind-invite" aria-labelledby="mind-invite-title">
+          <div>
+            <p className="eyebrow">Neural Universe</p>
+            <h2 id="mind-invite-title">A map of the ideas behind the work.</h2>
+          </div>
+          <Link className="button button-outline" href="/mind">
+            Explore the chapters <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+      </div>
+    </main>
+  )
+}

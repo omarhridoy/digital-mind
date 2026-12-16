@@ -1,57 +1,100 @@
-# The Digital Mind — Codex starter package
+# The Digital Mind
 
-A personal portfolio by Omar Salauddin. This is documentation, **not yet an application**. The plan is to build an accessible HTML portfolio progressively enhanced with a procedural 3D neural core, cinematic chapter transitions and explorable semantic graph.
+The Digital Mind is Omar Salauddin's private portfolio project. Omar has approved Phases 00–04,
+including the seven-chapter Living Core. The preview remains private.
 
-## Start locally (Windows, VS Code)
+## Local development on Windows
 
-1. Extract this archive into a dedicated new folder called `digital-mind`; keep the five Markdown files and hidden `.gitignore` at the folder root. Do not extract into another app repository.
-2. In VS Code, open **File > Open Folder** and choose that folder.
-3. Install/enable the official [Codex extension](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt) from OpenAI, then sign in with your ChatGPT account. Use its sidebar to start a local chat with the folder open. [Official IDE setup](https://developers.openai.com/codex/ide/).
-4. In the integrated PowerShell terminal, check:
+Open this folder in VS Code and use the integrated PowerShell terminal. Install the Node.js version
+recorded in `.nvmrc` (`24.22.3`) and npm (`11.19.1`), then check the local tools:
 
-   ```powershell
-   node --version
-   npm --version
-   git --version
-   git status
-   ```
+```powershell
+node --version
+npm --version
+git --version
+git status --short --branch
+```
 
-   If this is a new folder and Git reports that it is not a repo:
+Create `.env.local` from the example only if you do not already have one, then install from the npm
+lockfile and start the preview:
 
-   ```powershell
-   git init
-   git add AGENTS.md PROJECT.md DESIGN.md PROGRESS.md README.md .gitignore
-   git commit -m "docs: establish Digital Mind project specification"
-   ```
+```powershell
+if (-not (Test-Path .env.local)) { Copy-Item -LiteralPath .env.example -Destination .env.local }
+npm ci
+npm run dev
+```
 
-   If Git requires your name/email, configure your preferred Git identity. If any command is missing, install the appropriate tooling before scaffolding. Keep any GitHub remote private, as the spec contains private planning context. Local development does not require a remote.
+Open `http://localhost:3000`.
 
-5. In the Codex sidebar, paste:
+- `/` — Living Core journey with a Chapters menu and a static option for every section
+- `/#home`, `/#curiosity`, `/#experience`, `/#story`, `/#purpose`, `/#work` and `/#contact` — direct chapter entries
+- `/work` and `/work/[slug]` — local concept cards and case-study template
+- `/mind` — accessible static chapter list grouped into three clusters
+- `/recruiter` — separate HTML-first recruiter view
 
-   ```text
-   Read AGENTS.md, PROJECT.md, DESIGN.md, PROGRESS.md and README.md.
-   Inspect this folder and local tooling. Confirm this is the dedicated Digital
-   Mind portfolio, then implement Phase 00 only from PROJECT.md §12.
+The role line and project concept copy are loaded only by `npm run dev`. Production builds exclude
+them until the claims are approved. Story, résumé, contact details, career history and achievements
+are also held back. All routes have `noindex, nofollow` metadata; no public domain is configured.
 
-   Begin with a short plan and identify blocking decisions. Verify compatible
-   current framework versions before scaffolding. Preserve these planning
-   documents; don't start Phase 01 or build 3D visuals yet. Work only in this
-   repository. Run the phase's real checks and local smoke test, document exact
-   results and any limitations, and update PROGRESS.md and a phase report.
-   Stop for my review. Do not commit, push, merge, deploy or enable any paid
-   services without my express instruction.
-   ```
+## Toolchain
 
-6. Review the diff, phase report and local page. Have Codex fix any unmet acceptance criteria before approving Phase 00. Next, start a new local Codex chat for Phase 01 with PROJECT.md and PROGRESS.md as the durable context.
+Phase 00 verified live Context7, Playwright, Chrome DevTools and Blender MCP connections. Results,
+warnings and restart notes are in the
+[Phase 00 toolchain report](docs/phase-reports/phase-00-toolchain.md). The configured MCP servers
+are supported by that live verification, not by configuration alone.
 
-The repo remains a documentation-only baseline until you start Phase 00. Do not execute create-next-app manually if you want Codex to manage the scaffold; it must account for the nonempty directory and preserve these files. Avoid force/overwrite/delete flags.
+## Checks
 
-## Files
+Run the local quality checks and production build:
 
-- `PROJECT.md`: comprehensive master specification and phased roadmap (Codex edition).
-- `AGENTS.md`: persistent Codex repository guidance.
-- `DESIGN.md`: visual direction, constraints and required review references.
-- `PROGRESS.md`: build ledger and phase report template.
-- `.gitignore`: starter exclusions; extend as foundation requirements evolve.
+```powershell
+npm run check
+npm run format
+npm run build
+npm run test:e2e
+```
 
-Keep the private source inputs (résumé, project plans, raw photos/medical data) elsewhere; only derived and approved public content is added to app code and public media. Review the specification itself before making the repository public.
+`npm run check` runs ESLint, strict TypeScript checking and Vitest. Playwright starts the production
+server on `127.0.0.1:4173` and checks desktop and mobile routes. Routine screenshots go to
+`test-results/routes/` so the phase evidence stays intact. See the [Phase 04 report](docs/phase-reports/phase-04-chapters.md)
+for profiling commands and test conditions. Open the [review gallery](docs/phase-reports/phase-04-review.html)
+directly from disk to compare the three recordings, rendered frames and static alternatives.
+Review media in `docs/phase-reports/assets/` and the Phase 01 study directory are local-only.
+The galleries need their local assets. A fresh checkout includes the runtime artwork and fonts.
+
+## Project structure
+
+- `src/app/`: Next.js App Router pages, metadata and design tokens.
+- `src/content/`: typed approved content and validation; local draft content is isolated in a
+  development-only module.
+- `src/components/`: semantic navigation, footer and purpose-led concept cards.
+- `src/components/living-core/`: homepage renderer, procedural buffers, GLSL, preferences and presets.
+- `public/fonts/`: self-hosted Latin WOFF2 subsets for the approved Space Grotesk and Inter fonts.
+- `public/licenses/`: the included SIL Open Font License texts for the distributed fonts.
+- `public/images/`: approved Living Core artwork and five WebP poses exported from the renderer.
+- `tests/`: Vitest content validation and Playwright route checks.
+- `.github/workflows/ci.yml`: locked install, quality checks, production build and route tests.
+- `docs/decisions/`: dated architecture and design records.
+- `docs/phase-reports/`: phase evidence and review artifacts.
+- `private/planning/`: ignored local-only claim, asset, status and owner-question registers.
+
+The homepage dynamically loads React Three Fiber and Three.js after hydration when animation
+is allowed and the scene is visible. Pause motion saves a local preference. The system reduced
+motion setting takes priority. The recruiter, Work and Mind routes use HTML without a canvas.
+
+## Privacy and review boundaries
+
+Keep this repository private. `PROJECT.md` includes private planning details and story candidates;
+it is not website content. Do not add medical records, private client material, credentials,
+unapproved photographs, real user data or confidential app plans to routes, tests or public assets.
+Keep source résumés and original photographs outside this repository. Do not commit, push, merge,
+publish or deploy without Omar's approval.
+
+- `PROJECT.md`: authoritative product scope, evidence rules, phases and acceptance criteria.
+- `AGENTS.md`: repository workflow, engineering rules and privacy boundaries.
+- `DESIGN.md`: owner-approved visual direction and constraints.
+- `PROGRESS.md`: phase status and review state.
+- `docs/decisions/0001-foundation-stack.md`: Phase 00 stack decisions.
+- `docs/decisions/0002-phase-01-design-system.md`: approved Phase 01 direction.
+- `docs/decisions/0003-living-core.md`: renderer, native scroll and fallback decisions.
+- `docs/decisions/0004-cinematic-chapters.md`: seven presets, transitions and resource boundaries.
