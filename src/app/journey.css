@@ -17,6 +17,8 @@ body:has(.journey) {
 html:has(.journey):has(.preview-ribbon) {
   --notice: 1.625rem;
 }
+/* Focus moving through the sticky menu must not start a competing smooth scroll. */
+html:has(.journey):has(.chapter-menu:focus-within),
 html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   scroll-behavior: auto;
 }
@@ -249,6 +251,12 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
 .chapter-copy .text-link {
   margin-top: 2rem;
   min-height: 2.75rem;
+}
+.chapter-copy .career-link {
+  color: var(--color-amber);
+}
+.architect .chapter-actions a.text-link {
+  margin-top: 0;
 }
 @media (max-width: 760px) {
   html:has(.journey) {

@@ -8,6 +8,7 @@ export default defineConfig([
   ...nextTypeScript,
   prettier,
   globalIgnores([
+    'private/**',
     '.next/**',
     'out/**',
     'build/**',

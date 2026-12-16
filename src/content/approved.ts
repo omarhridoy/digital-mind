@@ -1,4 +1,5 @@
 import type { SiteContent } from './schema'
+import { emptyCareer } from './career'
 
 export const approvedContent: SiteContent = {
   profile: {
@@ -13,8 +14,7 @@ export const approvedContent: SiteContent = {
     { id: 'recruiter', label: 'Recruiter view', href: '/recruiter' },
   ],
   projects: [],
-  experience: [],
-  skills: [],
+  career: emptyCareer(),
   story: [],
   mind: {
     clusters: [

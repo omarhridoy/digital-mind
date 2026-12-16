@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const content = await getSiteContent()
-  const isLocalPreview = Boolean(content.profile.roleLine)
+  const isLocalPreview = process.env.NODE_ENV === 'development'
 
   return (
     <html lang="en-AU" className={`${spaceGrotesk.variable} ${inter.variable}`}>

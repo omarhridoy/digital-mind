@@ -1,3 +1,5 @@
+import { validateCareer, type Career } from './career'
+
 export type Visibility = 'public' | 'local-preview'
 
 export type NavigationItem = {
@@ -20,21 +22,6 @@ export type ProjectContent = {
   theme: string
   summary: string
   concept: string
-  visibility: Visibility
-}
-
-export type ExperienceContent = {
-  id: string
-  title: string
-  organization: string
-  summary: string
-  visibility: Visibility
-}
-
-export type SkillContent = {
-  id: string
-  label: string
-  evidence: string
   visibility: Visibility
 }
 
@@ -67,8 +54,7 @@ export type SiteContent = {
   profile: ProfileContent
   navigation: NavigationItem[]
   projects: ProjectContent[]
-  experience: ExperienceContent[]
-  skills: SkillContent[]
+  career: Career
   story: StoryContent[]
   mind: {
     clusters: MindCluster[]
@@ -85,7 +71,7 @@ function assertUnique(values: string[], label: string): void {
   }
 }
 
-export function validateSiteContent(content: SiteContent): void {
+export function validateSiteContent(content: SiteContent, preview = false): void {
   assertUnique(
     content.navigation.map((item) => item.id),
     'Navigation IDs',
@@ -102,14 +88,18 @@ export function validateSiteContent(content: SiteContent): void {
     content.projects.map((project) => project.slug),
     'Project slugs',
   )
-  assertUnique(
-    content.experience.map((item) => item.id),
-    'Experience IDs',
+  if (
+    !preview &&
+    [...content.projects, ...content.story].some((item) => item.visibility !== 'public')
   )
-  assertUnique(
-    content.skills.map((item) => item.id),
-    'Skill IDs',
-  )
+    throw Error('Preview content in public dataset')
+  if (!preview && content.profile.roleLine && !content.career.roleEvidenceId)
+    throw Error('Missing public role approval')
+  for (const p of content.projects) {
+    if (p.id === 'portfolio' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug))
+      throw Error('Invalid project reference')
+  }
+  validateCareer(content.career, content.projects, preview)
   assertUnique(
     content.story.map((item) => item.id),
     'Story IDs',

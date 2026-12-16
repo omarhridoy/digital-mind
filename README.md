@@ -1,7 +1,8 @@
 # The Digital Mind
 
 The Digital Mind is Omar Salauddin's private portfolio project. Omar has approved Phases 00–04,
-including the seven-chapter Living Core. The preview remains private.
+including the seven-chapter Living Core, and the Phase 05 visual design and user experience.
+The preview remains private.
 
 ## Local development on Windows
 
@@ -32,9 +33,21 @@ Open `http://localhost:3000`.
 - `/mind` — accessible static chapter list grouped into three clusters
 - `/recruiter` — separate HTML-first recruiter view
 
-The role line and project concept copy are loaded only by `npm run dev`. Production builds exclude
-them until the claims are approved. Story, résumé, contact details, career history and achievements
-are also held back. All routes have `noindex, nofollow` metadata; no public domain is configured.
+The role line and concept copy are development previews. Production excludes those drafts, story,
+résumé, contacts, professional history and achievements. All pages retain `noindex, nofollow`.
+
+### Private Phase 05 review
+
+With the existing ignored `private/planning/career-review.json` on the owner's machine, run
+`node scripts/review-career.mjs`. Use [Recruiter](http://127.0.0.1:4185/recruiter) or
+[Architect](http://127.0.0.1:4185/#experience). This separate development process binds to
+loopback and keeps build output under `private/next-review`. Do not share or tunnel the preview.
+The ordinary dev server omits the private timeline. Stop the review process with Ctrl+C.
+
+Open `private/phase-05-review/index.html` from disk and answer
+`private/planning/phase-05-owner-review.md` privately. These materials are excluded from Git.
+The [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md) gives the capture commands
+and separates implemented features from outstanding publication decisions.
 
 ## Toolchain
 
@@ -98,3 +111,4 @@ publish or deploy without Omar's approval.
 - `docs/decisions/0002-phase-01-design-system.md`: approved Phase 01 direction.
 - `docs/decisions/0003-living-core.md`: renderer, native scroll and fallback decisions.
 - `docs/decisions/0004-cinematic-chapters.md`: seven presets, transitions and resource boundaries.
+- `docs/decisions/0005-professional-evidence.md` covers professional claims, shared data and résumé checks.

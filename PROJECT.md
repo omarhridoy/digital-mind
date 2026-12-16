@@ -5,9 +5,9 @@
 **Narrative:** A journey from curiosity to purpose  
 **Primary headline:** I build with curiosity. I rebuild with purpose.
 
-**Version:** 1.5 — Phase 04 cinematic chapter system, 17 December 2026
+**Version:** 1.7 — Phase 05 visual and UX approval, 17 December 2026
 
-**Status:** Phases 00–04 approved. No public release approved.
+**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. No public release approved.
 
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
@@ -805,11 +805,15 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 **Goal:** Make the evidence of professional engineering immediately understandable.
 
 - [ ] Validate employment dates, client/employer distinction, approved professional claims and résumé version. Confirm publishable case-study achievements from past AI/ERP work.
-- [ ] Build career timeline with chronological dates, concrete contributions and links to skill/project evidence. Use expandable details only if useful.
-- [ ] Build skills taxonomy and filters with status/evidence; show no proficiency scores. Validate skills against supplied material or owner confirmations.
-- [ ] Finish `/recruiter` fast HTML view with role, succinct background, projects, experience, skills, contact and confirmed résumé download; no expensive scene.
-- [ ] Add accessible print styles and test PDF link/missing-asset handling. Keep shared data as sole source of truth.
-- [ ] Confirm Work and Recruiter links take at most one direct navigation action.
+- [x] Build career timeline with chronological dates, concrete contributions and links to skill/project evidence. Use expandable details only if useful.
+- [x] Build skills taxonomy and filters with status/evidence. Show no proficiency scores. Validate skills against supplied material or owner confirmations.
+- [x] Build the HTML-first `/recruiter` view with the shared professional profile, selected projects, contact and résumé handling. No scene is required.
+- [x] Add accessible print styles and test PDF link/missing-asset handling. Keep shared data as sole source of truth.
+- [x] Confirm Work and Recruiter links take at most one direct navigation action.
+- [ ] Approve public wording, contact destinations and the specific downloadable PDF. Test the actual file and links after approval.
+- [ ] Confirm physical phone and screen reader usability and run the timed recruiter check with approved material.
+
+**Owner decision** — Omar personally reviewed and approved the visual design and user experience on 17 December 2026 and authorised Phase 06 after a local checkpoint. The [report and claim register](docs/phase-reports/phase-05-architect-recruiter.md) records the outstanding publication and human verification decisions. Private draft records stay outside production.
 
 **Done when:** Omar can accurately explain every published claim; a recruiter can find his work, verified career and contact/resume in under 30 seconds in a timed usability check; view is usable via phone and screen reader; no stale “Present” or confidential client content.  
 **Review artifact:** recruiter preview/print capture and approved claim table.  
@@ -1011,7 +1015,7 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 | 02 HTML/content | Approved by owner, 17 Dec 2026 | Semantic routes, typed content validation, local-only role/project preview, responsive artwork and route/keyboard tests are recorded in `docs/phase-reports/phase-02-html-content.md`. Production output excludes drafts and retains `noindex`. |
 | 03 Living Core | Approved by owner, 17 Dec 2026 | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). Physical phones remain untested. |
 | 04 Choreography | Approved by owner, 17 Dec 2026 | [Seven-state gallery](docs/phase-reports/phase-04-review.html) and [validation](docs/phase-reports/phase-04-chapters.md). |
-| 05 Experience/recruiter | Not started | Updated resume/role dates needed. |
+| 05 Experience/recruiter | Visual design and UX approved, 17 Dec 2026 | [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md). Dates, professional claims, résumé, contact and human verification remain open. |
 | 06 Survivor story | Not started | Consent and photo selection pending. |
 | 07 Work/case studies | Not started | Three plans reviewed; verify code/screens/status. |
 | 08 Mind graph | Not started | Ontology and routes proposed. |
@@ -1028,7 +1032,9 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 - 1.2 (17 Dec 2026): recorded Omar's Phase 01 approval and began the approved Phase 02 HTML/content foundation. Role wording is approved only for local preview; public claims remain gated.
 - 1.3 (17 Dec 2026): Phase 02 HTML/content foundation is ready for owner review; production privacy, quality checks, browser routes and performance results are recorded in the Phase 02 report. No Phase 03 work or release.
 - 1.4 (17 Dec 2026): Omar approved Phase 02 and authorized Phase 03. The Living Core and first transition are ready for review. Phase 04 remains gated.
-- 1.5 (17 Dec 2026) — Omar approved Phase 03 and authorized Phase 04 after technical closeout. The seven approved states now share one renderer. Owner review is pending.
+- 1.5 (17 Dec 2026) — Omar approved Phase 03 and authorized Phase 04 after technical closeout. The seven approved states now share one renderer.
+- 1.6 (17 Dec 2026) — Omar approved Phase 04 and the single local checkpoint for Phases 00–04. Phase 05 implementation is ready for review. Public professional content remains gated.
+- 1.7 (17 Dec 2026) — Omar approved Phase 05 visual design and UX and authorised its local checkpoint and Phase 06. Release permissions and human verification remain open.
 - Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
 
 ## 16. Paste-ready prompt for Codex in VS Code

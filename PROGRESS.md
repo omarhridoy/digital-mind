@@ -2,9 +2,9 @@
 
 Last updated: 17 December 2026
 
-State: **Phases 00–04 approved.**
+**Phases 00–04 approved. Phase 05 visual design and user experience approved.**
 
-Next checkpoint: Omar authorized one local commit on `phase-04-cinematic-chapters` before Phase 05. Keep the review media and design studies on disk outside Git.
+Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Omar authorised the Phase 05 local checkpoint on `phase-05-architect-recruiter`. Study files and review captures remain on disk outside Git.
 
 The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
 files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
@@ -25,7 +25,7 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 02 HTML/content | Approved by owner (17 Dec 2026) | Implementation and evidence are in docs/phase-reports/phase-02-html-content.md. Production excludes preview-only role/project copy and retains noindex. |
 | 03 Living Core | Approved by owner (17 Dec 2026) | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). No reproducible material resource leak. |
 | 04 Choreography | Approved by owner (17 Dec 2026) | [Gallery](docs/phase-reports/phase-04-review.html), [report](docs/phase-reports/phase-04-chapters.md) and [ADR 0004](docs/decisions/0004-cinematic-chapters.md). Phone views are emulations. |
-| 05 Professional/recruiter | Not started | Updated dates, résumé and public details needed. |
+| 05 Professional/recruiter | Visual design and UX approved by Omar (17 Dec 2026) | [Report and claim register](docs/phase-reports/phase-05-architect-recruiter.md). Public claims, dates, résumé, contact, physical-device, screen reader and timed human recruiter checks remain open. |
 | 06 Survivor story | Not started | Exact disclosure, photos and permission required. |
 | 07 Case studies | Not started | Three plans supplied; code/screens/current status unverified. |
 | 08 Mind graph | Not started | Graph model proposed. |
@@ -86,6 +86,15 @@ For each completed work session, create `docs/phase-reports/phase-NN-name.md`:
 - State: in progress / ready for review / approved / blocked:
 - Omar's review decision:
 - Next action (do not start next phase without approval):
+
+## Phase 05 review · 17 December 2026
+
+- [ADR 0005](docs/decisions/0005-professional-evidence.md) records the shared evidence model, private review boundary and résumé gate. Architect and the HTML recruiter profile use one dataset. Work and Recruiter are direct links even at 320px.
+- Review [the local profile](http://127.0.0.1:4185/recruiter), [Architect](http://127.0.0.1:4185/#experience), the [local gallery](private/phase-05-review/index.html) and the [private questionnaire](private/planning/phase-05-owner-review.md). Restart the review with `node scripts/review-career.mjs`.
+- Four historical roles, five groups of 18 linked skills and the introductory copy are private review material. Two additional groups await AI and ERP evidence. No employer or client names are displayed. The last end date remains unresolved.
+- `npm run check` passed lint, TypeScript and 28 unit tests. `npm run build` and `npm run test:e2e` passed with 40 browser cases and two intentional desktop skips. The keyboard chapter navigation test passed six additional desktop repetitions after a focus scroll fix.
+- `node scripts/capture-recruiter.mjs` passed eight widths, evidence filters, keyboard targets, script-free reading and print checks. The tagged A4 draft fits one page. Mobile Lighthouse scored 100 for accessibility and best practices on both builds. Indexing remains disabled.
+- Omar personally reviewed and approved the Phase 05 design and UX. Specific claims, dates, destinations and a redacted PDF still require owner approval. Physical-device, screen reader and timed human recruiter checks remain open. Omar authorised Phase 06 after the local Phase 05 checkpoint.
 
 ## Outstanding owner material
 

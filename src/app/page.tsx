@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
+import { chronological } from '@/content/career'
 import { ProjectCard } from '@/components/project-card'
 import { Experience } from '@/components/living-core/experience'
 import { chapters, type ChapterId } from '@/components/living-core/chapters'
@@ -31,7 +32,13 @@ function Still({ id }: { id: ChapterId }) {
 }
 
 export default async function HomePage() {
-  const { profile, projects, mind } = await getSiteContent()
+  const { profile, projects, mind, career } = await getSiteContent()
+  const latest = chronological(career.experience)[0]
+  const focus = latest?.statements.flatMap((item) => item.skills) ?? []
+  const skillNames = career.skills
+    .filter((skill) => focus.includes(skill.id))
+    .slice(0, 3)
+    .map((skill) => skill.label)
 
   return (
     <main id="main">
@@ -83,7 +90,21 @@ export default async function HomePage() {
                     0{i + 2} / 07 <span aria-hidden="true" /> The Digital Mind
                   </p>
                   <h2 id={id + '-title'}>{label}</h2>
-                  <p>{node.description}</p>
+                  {id === 'architect' && latest && skillNames.length ? (
+                    <p>
+                      {latest.title}
+                      <br />
+                      {skillNames.join(' · ')}
+                    </p>
+                  ) : (
+                    <p>{node.description}</p>
+                  )}
+                  {id === 'architect' && (
+                    <Link className="text-link career-link" href="/recruiter">
+                      {latest ? 'Experience & skills' : 'Recruiter view'}{' '}
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
                   {id === 'creations' && projects.length > 0 && (
                     <ul className="concept-links" aria-label="Project concepts">
                       {projects.map((project) => (

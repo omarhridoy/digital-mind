@@ -7,6 +7,7 @@
 
 # Private reference materials (prefer storing outside this repository)
 /private/
+/release/resume.pdf
 /private-inputs/
 /raw-photos/
 /source-materials/

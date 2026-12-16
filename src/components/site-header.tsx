@@ -12,7 +12,7 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" href="/">
+        <Link className="brand" href="/" prefetch={false}>
           <span className="brand-mark">OM</span>
           <span className="brand-name">The Digital Mind</span>
         </Link>
@@ -22,6 +22,7 @@ export function SiteHeader({
             <Link
               className={item.href === '/recruiter' ? 'nav-recruiter' : undefined}
               href={item.href}
+              prefetch={item.href === '/' ? false : null}
               key={item.id}
             >
               {item.label}
@@ -32,7 +33,7 @@ export function SiteHeader({
           <summary>Menu</summary>
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => (
-              <Link href={item.href} key={item.id}>
+              <Link href={item.href} key={item.id} prefetch={item.href === '/' ? false : null}>
                 {item.label}
               </Link>
             ))}
