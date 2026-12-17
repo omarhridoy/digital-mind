@@ -71,7 +71,7 @@ export default async function HomePage() {
                 <Link className="button button-primary" href="/work">
                   Explore the work <span aria-hidden="true">↗</span>
                 </Link>
-                <Link className="button button-quiet" href="/mind">
+                <Link className="button button-quiet" href="/mind" prefetch={false}>
                   Enter the mind <span aria-hidden="true">↗</span>
                 </Link>
               </div>
@@ -232,8 +232,8 @@ export default async function HomePage() {
             <p className="eyebrow">Neural Universe</p>
             <h2 id="mind-invite-title">A map of the ideas behind the work.</h2>
           </div>
-          <Link className="button button-outline" href="/mind">
-            Explore the chapters <span aria-hidden="true">↗</span>
+          <Link className="button button-outline" href="/mind" prefetch={false}>
+            Explore My Mind <span aria-hidden="true">↗</span>
           </Link>
         </section>
       </div>

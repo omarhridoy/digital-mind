@@ -104,3 +104,44 @@ node scripts/verify-project-gallery.mjs private/phase-07-zip-check/index.html
 The offline verifier decodes stills, plays and seeks the two recordings, resolves local files and
 checks gallery reflow. Browser emulations and automated audits leave physical devices, assistive
 technology and timed human recruiter usability as open checks.
+
+## Phase 08 graph review
+
+Run `node scripts/review-projects.mjs --mind` for the loopback preview on port 4189. The existing
+career and project inputs and the graph curation manifest must be present under `private/planning`.
+
+```powershell
+npm run check
+npm run format
+npm run build
+node scripts/scan-story-build.mjs --mind
+npm run test:e2e
+$env:DIGITAL_MIND_E2E_MIND = '1'
+npm run test:e2e -- tests/e2e/mind.spec.ts tests/e2e/projects.spec.ts
+Remove-Item Env:DIGITAL_MIND_E2E_MIND
+node scripts/capture-mind.mjs
+```
+
+To reproduce the privacy exercise, set all four review file variables before the production build.
+Use `DIGITAL_MIND_GRAPH_REVIEW_FILE`, `DIGITAL_MIND_PROJECT_REVIEW_FILE`,
+`DIGITAL_MIND_STORY_REVIEW_FILE` and `DIGITAL_MIND_REVIEW_FILE`. The production build should exclude
+all review records even with those variables set. Scan the built artifacts and check guessed
+node URLs against the running production server.
+
+For controlled rendering tests, keep the production and review servers idle with other browsers
+closed. Run `node scripts/profile-mind.mjs` and the existing `node scripts/profile-core.mjs`
+against the production server port in `DIGITAL_MIND_E2E_PORT`. The Mind profile additionally uses
+the rich local review data on port 4189 and reports actual draws during a bounded orbit, idle draws,
+geometry uploads, filter updates, projected-point picking, encoded and decoded script bodies, and
+WebGL context release during route transitions.
+
+The gallery expects three same-directory documents alongside `index.html`. Copy the final technical
+report and owner questionnaire to `technical-report.md` and `owner-review.md`, and include the
+verification summary as `review-evidence.json`. Verify the source and extracted galleries offline.
+
+```powershell
+node scripts/verify-project-gallery.mjs private/phase-08-review/index.html
+Compress-Archive -Path 'private/phase-08-review/*' -DestinationPath 'private/phase-08-review.zip' -Force
+Expand-Archive -LiteralPath 'private/phase-08-review.zip' -DestinationPath 'private/phase-08-zip-check' -Force
+node scripts/verify-project-gallery.mjs private/phase-08-zip-check/index.html
+```

@@ -5,7 +5,8 @@ const flagship = [
   ['rupo', 'Rupo'],
   ['territory', 'Territory'],
 ] as const
-const review = process.env.DIGITAL_MIND_E2E_PREVIEW === '1'
+const review =
+  process.env.DIGITAL_MIND_E2E_PREVIEW === '1' || process.env.DIGITAL_MIND_E2E_MIND === '1'
 
 test('production withholds all private cases, registers and data files', async ({ request }) => {
   test.skip(review, 'Production-only assertion')

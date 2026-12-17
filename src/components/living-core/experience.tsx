@@ -1,11 +1,10 @@
 'use client'
 
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { initialTier, slowerTier, type Tier } from './settings'
+import { initialTier, motionPreferenceKey, slowerTier, type Tier } from './settings'
 import { chapters, chapterAt } from './chapters'
 
 const Renderer = lazy(() => import('./renderer'))
-const preference = 'digital-mind.static'
 type Mode = Tier | 'static' | 'reduced' | 'waiting' | 'unavailable'
 
 class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }> {
@@ -47,7 +46,7 @@ export function Experience() {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     const fine = matchMedia('(pointer: fine)')
     try {
-      manual.current = localStorage.getItem(preference) === 'true'
+      manual.current = localStorage.getItem(motionPreferenceKey) === 'true'
     } catch {
       /* Storage is optional. */
     }
@@ -130,7 +129,7 @@ export function Experience() {
   function toggle() {
     manual.current = animated
     try {
-      localStorage.setItem(preference, String(animated))
+      localStorage.setItem(motionPreferenceKey, String(animated))
     } catch {
       /* Keep the in-page choice. */
     }

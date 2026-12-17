@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getSiteContent } from '@/content'
+import { mindHref } from '@/content/mind'
+import { getMindGraph } from '@/content/mind-server'
 import { CaseStudyView } from '@/components/case-study'
 import { site } from '@/lib/site'
 
@@ -28,19 +30,24 @@ export async function generateMetadata({ params }: ProjectRouteProps): Promise<M
 
 export default async function ProjectPage({ params }: ProjectRouteProps) {
   const { slug } = await params
-  const { projects, career } = await getSiteContent()
+  const content = await getSiteContent()
+  const { projects, career } = content
   const project = projects.find((item) => item.slug === slug)
 
   if (!project) notFound()
-  if (project.caseStudy)
+  if (project.caseStudy) {
+    const { nodes } = await getMindGraph(content)
+    const node = nodes.find(({ link }) => link?.href === '/work/' + slug)
     return (
       <CaseStudyView
         project={project}
         study={project.caseStudy}
         career={career}
         projects={projects}
+        mindLink={node && mindHref({ node: node.id })}
       />
     )
+  }
 
   return (
     <main id="main" className="page-shell inner-page project-detail">

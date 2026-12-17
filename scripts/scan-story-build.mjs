@@ -9,7 +9,23 @@ const exists = async (name) =>
 const draft = JSON.parse(await readFile('private/planning/story-review.json', 'utf8'))
 const careerPath = 'private/planning/career-review.json'
 const career = (await exists(careerPath)) ? JSON.parse(await readFile(careerPath, 'utf8')) : null
-const projectMode = process.argv.includes('--projects')
+const graphMode = process.argv.includes('--mind')
+const projectMode = graphMode || process.argv.includes('--projects')
+const graph = graphMode
+  ? JSON.parse(await readFile('private/planning/mind-review.json', 'utf8'))
+  : null
+const graphMarkers = graph
+  ? [
+      'mind-review.json',
+      'phase-08-review.zip',
+      'phase-08-owner-review.md',
+      ...graph.nodes.flatMap(({ id, source }) => [
+        '/mind?node=' + id,
+        source.kind === 'concept' ? source.description : undefined,
+      ]),
+      ...graph.edges.flatMap(({ id, explanation }) => [`"id":"${id}"`, explanation]),
+    ]
+  : []
 const projects = projectMode
   ? JSON.parse(await readFile('private/planning/project-review.json', 'utf8'))
   : null
@@ -75,6 +91,7 @@ const needles = [
       'story-gallery.json',
       'Synthetic gallery fixture',
       ...projectMarkers,
+      ...graphMarkers,
     ].filter(Boolean),
   ),
 ]
@@ -86,6 +103,7 @@ const normalize = (content) =>
     .replace(/\\u([a-f0-9]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
     .replace(/&quot;/gi, '"')
+    .replace(/\\"/g, '"')
     .replace(/&amp;/gi, '&')
     .toLowerCase()
 const markers = needles.map(normalize)
@@ -137,6 +155,7 @@ console.log(
       markers: markers.length,
       storyNotes: chapterCopy.length + Number(Boolean(draft.bridge)),
       projectMarkers: projectMarkers.filter(Boolean).length,
+      graphMarkers: graphMarkers.filter(Boolean).length,
       hits,
     },
     null,

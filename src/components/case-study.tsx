@@ -101,11 +101,13 @@ export function CaseStudyView({
   study,
   career,
   projects,
+  mindLink,
 }: {
   project: ProjectContent
   study: CaseStudy
   career: SiteContent['career']
   projects: SiteContent['projects']
+  mindLink?: string
 }) {
   const labelFor = (id: string) =>
     claimLabels[study.evidence.find((entry) => entry.id === id)!.state]
@@ -121,6 +123,11 @@ export function CaseStudyView({
         <Link href="/recruiter" className="back-link">
           Recruiter view ↗
         </Link>
+        {mindLink && (
+          <Link href={mindLink} prefetch={false} className="back-link">
+            Explore in the Mind ↗
+          </Link>
+        )}
       </nav>
       <header className="case-hero">
         <div>

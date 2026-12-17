@@ -24,7 +24,7 @@ export function SiteHeader({
             <Link
               className={item.href === '/recruiter' ? 'nav-recruiter' : undefined}
               href={item.href}
-              prefetch={item.href === '/' ? false : null}
+              prefetch={item.href === '/' || item.href === '/mind' ? false : null}
               key={item.id}
             >
               {item.label}
@@ -35,7 +35,11 @@ export function SiteHeader({
           <summary>Menu</summary>
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => (
-              <Link href={item.href} key={item.id} prefetch={item.href === '/' ? false : null}>
+              <Link
+                href={item.href}
+                key={item.id}
+                prefetch={item.href === '/' || item.href === '/mind' ? false : null}
+              >
                 {item.label}
               </Link>
             ))}

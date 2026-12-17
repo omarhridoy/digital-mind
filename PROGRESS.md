@@ -1,10 +1,10 @@
 # PROGRESS.md — Digital Mind build ledger
 
-Last updated: 17 December 2026
+Last updated: 18 December 2026
 
-**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved.**
+**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06?08 implementation and UX approved.**
 
-Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Commit `09bf16d` is the authorised Phase 05 checkpoint on `phase-05-architect-recruiter`. Commit `b347e50` is the authorised Phase 06 checkpoint on `phase-06-interruption-reconnection`. Phase 07 is uncommitted on `phase-07-creations-case-studies`. Review captures remain on disk outside Git.
+Commit `3d65bf2` contains Phases 00–04. The authorised local checkpoints are `09bf16d` for Phase 05, `b347e50` for Phase 06 and `ff1d0ab` for Phase 07. Phase 08 has a local checkpoint on `phase-08-explore-my-mind`. Review captures remain on disk outside Git.
 
 The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
 files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
@@ -28,7 +28,7 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 05 Professional/recruiter | Visual design and UX approved by Omar (17 Dec 2026) | [Report and claim register](docs/phase-reports/phase-05-architect-recruiter.md). Public claims, dates, résumé, contact, physical-device, screen reader and timed human recruiter checks remain open. |
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md), private text-only preview, optional gallery with synthetic fixture coverage. Publication decisions, images and human verification remain open. |
 | 07 Case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, attribution, authentic assets and publication remain open. |
-| 08 Mind graph | Not started | Graph model proposed. |
+| 08 Mind graph | Implementation, visuals and UX approved by Omar | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Exact claims and relationship discovery await publication decisions. |
 | 09 Hardening | Not started | No tests or benchmarks yet. |
 | 10 Release | Not started | Host/domain/publication approval pending. |
 | 11 Playground | Deferred | Territory first after stable baseline. |
@@ -110,6 +110,12 @@ For each completed work session, create `docs/phase-reports/phase-NN-name.md`:
 - [Decision 0007](docs/decisions/0007-project-case-studies.md) and the [testing guide](docs/testing.md) document the publish gate, verification and reproduction. Open the [private preview](http://127.0.0.1:4188/work) and `private/phase-07-review/index.html` or `private/phase-07-review.zip`.
 - The local checks passed with 39 unit tests, 46 production browser cases and 10 private browser cases. Lighthouse returned 100 for Accessibility and Best Practices on the reviewed routes. The production scan found zero hits across 289 artifacts. The controlled performance pass measured 59.88–60.00 fps.
 - Omar approved the implementation, visuals and user experience and authorised a local Phase 07 checkpoint and Phase 08. The private questionnaire, evidence matrix and asset register retain separate decisions on case claims, attribution, status, branding, media, links and future access.
+
+## Phase 08 approval
+
+- The directly accessible Mind route provides a deterministic neural graph with bounded orbit, zoom and focused connections. Search, domain filters, deep links, details, native history and the equivalent HTML list share one exploration state.
+- The [local preview](http://127.0.0.1:4189/mind) includes the three case-study nodes and selected professional evidence. The production-shaped overview uses existing abstract chapters and profile copy. The Memories domain has no nodes.
+- Read [ADR 0008](docs/decisions/0008-neural-universe.md) and the [technical report](docs/phase-reports/phase-08-explore-my-mind.md) for verification, and open `private/phase-08-review/index.html`. Omar approved the implementation, visual direction, functionality and UX and authorised the local Phase 08 checkpoint and Phase 09. Publication decisions remain in the private approval register.
 
 ## Outstanding owner material
 

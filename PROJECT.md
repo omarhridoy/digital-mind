@@ -5,9 +5,9 @@
 **Narrative:** A journey from curiosity to purpose  
 **Primary headline:** I build with curiosity. I rebuild with purpose.
 
-**Version:** 1.10 — Phase 07 private review, 17 December 2026
+**Version:** 1.11 — Phase 08 private review, 18 December 2026
 
-**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved. Phase 08 authorised. No public release approved.
+**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved. Phase 08 in private owner review. No public release approved.
 
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
@@ -859,11 +859,13 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 **Goal:** Implement the signature semantic 3D graph as a genuine interactive feature with an equivalent HTML path.
 
 - [ ] Finalize curated public graph from validated profile, approved milestones, project and skill evidence; create deterministic layout and ensure data schema constraints.
-- [ ] Build `/mind` normal grouped search/filter/list/detail UI first, with related paths and deep links.
-- [ ] Implement semantic selectable nodes, efficient connections, labels and cluster emphasis; separate decorative background from actual nodes.
-- [ ] Wire pointer/keyboard/touch selection, search, filters, related-node navigation, reset and URL state. Ensure list and canvas selection always agree.
-- [ ] Add selected-node/focused-path explanation, relationships and route links. Provide explicit alternate list mode and visible instructions.
-- [ ] Test graph content validation, selection/filtering, unknown node IDs, browser back/forward, touch, keyboard, no-WebGL and reduced motion. Profile layout and raycasting.
+- [x] Build `/mind` normal grouped search/filter/list/detail UI first, with related paths and deep links.
+- [x] Implement semantic selectable nodes, efficient connections, labels and cluster emphasis; separate decorative background from actual nodes.
+- [x] Wire pointer/keyboard/touch selection, search, filters, related-node navigation, reset and URL state. Ensure list and canvas selection always agree.
+- [x] Add selected-node/focused-path explanation, relationships and route links. Provide explicit alternate list mode and visible instructions.
+- [x] Test graph content validation, selection/filtering, unknown node IDs, browser back/forward, touch, keyboard, no-WebGL and reduced motion. Profile layout and screen-space picking.
+
+**Private implementation review:** The six-domain model is implemented. The approved-only overview and richer loopback graph have their own publication boundaries. Exact public nodes, relationship wording and allowed evidence remain open. See the [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md).
 
 **Done when:** a visitor can select Alongside, see Empathy and the approved story/purpose path, then visit the corresponding case study; skill nodes reveal real evidence; no unpublished content enters the graph; every operation works from the HTML list; performance remains within agreed tier budgets.  
 **Review artifact:** interactive graph demo + keyboard/list walkthrough, node/edge validation and visual screenshots.  
@@ -1021,7 +1023,7 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 | 05 Experience/recruiter | Visual design and UX approved, 17 Dec 2026 | [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md). Dates, professional claims, résumé, contact and human verification remain open. |
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md). Exact copy, image selection and disclosure permissions pending. |
 | 07 Work/case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, individual attribution, authentic screenshots and publication pending. |
-| 08 Mind graph | Not started | Ontology and routes proposed. |
+| 08 Mind graph | Private owner review | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Interaction, exact wording, disclosure and publication remain open for approval. |
 | 09 Hardening | Not started | Benchmarks not yet measured. |
 | 10 Launch | Not started | Host/domain/publication approval pending. |
 | 11 Playground | Deferred | After stable launch; Territory first. |
@@ -1041,6 +1043,7 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 - 1.8 (17 Dec 2026) — Phase 06 private text-only story, optional memory gallery with fixture coverage, existing Alongside entry and production privacy checks are ready for owner review. Phase 07 remains gated.
 - 1.9 (17 Dec 2026) — Omar approved Phase 06 implementation and UX and authorised its local checkpoint and Phase 07. Individual disclosure and publication gates remain open.
 - 1.10 (17 Dec 2026) — Phase 07 case studies and Creations are ready for private review. Public claims and future phases remain gated.
+- 1.11 (18 Dec 2026) — Omar approved the Phase 07 implementation, visuals and user experience. Local checkpoint `ff1d0ab` precedes Phase 08 private review. Individual publication gates remain open.
 - Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
 
 ## 16. Paste-ready prompt for Codex in VS Code

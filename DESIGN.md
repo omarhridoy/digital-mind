@@ -59,6 +59,11 @@ See [the Phase 01 report](docs/phase-reports/phase-01-creative-direction.md) and
 
 ## Interactions
 
+The Phase 08 review uses the six semantic domains in PROJECT.md with a central consciousness. The
+graph uses restrained curves, a luminous core and a small number of labels. The detail panel sits
+beside the stage on wide screens and follows it in normal flow on phones. List View uses the same
+search, filters, links and details. Review the new composition separately from the Phase 01 studies.
+
 - Animation earns attention without delaying useful actions. On desktop, restrained pointer response; on mobile, native touch without requiring orientation changes.
 - Scroll is the source of progress. Interpolate camera/uniform presets; do not own the same camera/scroll value from competing controllers. Handle reverse scroll, resizing and direct links.
 - Reduced motion and no-WebGL experience: static art still looks intentional; all routes and content remain reachable. List information is not a degraded or hidden version of the graph.

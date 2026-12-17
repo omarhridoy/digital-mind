@@ -5,6 +5,7 @@ export const tiers = {
 } as const
 
 export type Tier = keyof typeof tiers
+export const motionPreferenceKey = 'digital-mind.static'
 export type Input = { x: number; y: number; progress: number }
 export const seed = 0x4f53414c
 export const focus = [0.43, 0.46, 0.36] as const

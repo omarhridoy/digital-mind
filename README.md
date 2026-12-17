@@ -1,7 +1,7 @@
 # The Digital Mind
 
 The Digital Mind is Omar Salauddin's private portfolio project. Omar has approved Phases 00–04,
-including the seven-chapter Living Core, the Phase 05 visual design and user experience, and the Phase 06 implementation and UX.
+including the seven-chapter Living Core, the Phase 05 visual design and user experience, and the Phases 06–07 implementation and UX.
 The preview remains private.
 
 ## Local development on Windows
@@ -30,7 +30,7 @@ Open `http://localhost:3000`.
 - `/` — Living Core journey with a Chapters menu and a static option for every section
 - `/#home`, `/#curiosity`, `/#experience`, `/#story`, `/#purpose`, `/#work` and `/#contact` — direct chapter entries
 - `/work` and `/work/[slug]` — Work index and engineering case studies in the Phase 07 private preview
-- `/mind` — accessible static chapter list grouped into three clusters
+- `/mind` — interactive Neural Universe with a keyboard-operable List View and stable node links
 - `/recruiter` — separate HTML-first recruiter view
 
 The role line and concept copy are development previews. Production excludes those drafts, story,
@@ -71,6 +71,15 @@ This process binds to loopback, uses an ignored build directory and includes the
 Open `private/phase-07-review/index.html` from disk or extract `private/phase-07-review.zip`.
 The gallery includes stills, recordings, the project evidence matrix, asset register and owner
 questionnaire. Keep the preview and review package on the owner's machine.
+
+### Private Phase 08 review
+
+Run `node scripts/review-projects.mjs --mind` with the existing ignored Phase 05 and Phase 07 inputs
+and `private/planning/mind-review.json`. Open [Explore My Mind](http://127.0.0.1:4189/mind),
+[Alongside](http://127.0.0.1:4189/mind?node=alongside) or [List View](http://127.0.0.1:4189/mind?view=list).
+The server binds to loopback and writes to an ignored directory. The standard development and
+production routes use the abstract overview. Open `private/phase-08-review/index.html` or extract
+`private/phase-08-review.zip` and open its index. Keep the preview and artifacts on the owner's machine.
 
 ## Toolchain
 
@@ -117,7 +126,8 @@ The galleries need their local assets. A fresh checkout includes the runtime art
 
 The homepage dynamically loads React Three Fiber and Three.js after hydration when animation
 is allowed and the scene is visible. Pause motion saves a local preference. The system reduced
-motion setting takes priority. The recruiter, Work and Mind routes use HTML without a canvas.
+motion setting takes priority. Mind renders a native HTML explorer and loads its graph separately
+when the graph view is active. Recruiter and Work use HTML without a canvas.
 
 ## Privacy and review boundaries
 
@@ -138,3 +148,4 @@ publish or deploy without Omar's approval.
 - `docs/decisions/0005-professional-evidence.md` covers professional claims, shared data and résumé checks.
 - `docs/decisions/0006-private-story-and-memory-gallery.md` covers the private narrative, gallery and publication boundary.
 - `docs/decisions/0007-project-case-studies.md` covers the shared case-study model, evidence states and publication decisions.
+- `docs/decisions/0008-neural-universe.md` covers deterministic graph layout, evidence and publication, URL state and renderer lifecycle.

@@ -4,6 +4,9 @@ import { resolve } from 'node:path'
 
 const draft = resolve('private/planning/project-review.json')
 if (!existsSync(draft)) throw Error('Provide the ignored Phase 07 case study input first.')
+const mind = process.argv.includes('--mind')
+const graph = resolve('private/planning/mind-review.json')
+if (mind && !existsSync(graph)) throw Error('Provide the ignored Phase 08 graph input first.')
 
 const tsconfig = 'private/tsconfig.review.json'
 if (!existsSync(tsconfig)) {
@@ -24,11 +27,19 @@ function optionalDraft(name) {
 
 const child = spawn(
   process.execPath,
-  ['node_modules/next/dist/bin/next', 'dev', '--hostname', '127.0.0.1', '--port', '4188'],
+  [
+    'node_modules/next/dist/bin/next',
+    'dev',
+    '--hostname',
+    '127.0.0.1',
+    '--port',
+    mind ? '4189' : '4188',
+  ],
   {
     env: {
       ...process.env,
       DIGITAL_MIND_PROJECT_REVIEW_FILE: draft,
+      DIGITAL_MIND_GRAPH_REVIEW_FILE: mind ? graph : '',
       DIGITAL_MIND_REVIEW_FILE: optionalDraft('career-review.json'),
       DIGITAL_MIND_STORY_REVIEW_FILE: optionalDraft('story-review.json'),
     },
