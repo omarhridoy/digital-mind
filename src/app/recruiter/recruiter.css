@@ -193,7 +193,7 @@
   outline-offset: 0.5rem;
 }
 .proof p,
-.project-summaries article > p:last-child,
+.project-summaries article > p:not(.eyebrow, .profile-project-stack),
 .contact-options,
 .skill-hint {
   color: #bbc8d6;
@@ -332,6 +332,11 @@
 }
 .project-summaries .eyebrow {
   letter-spacing: 0.1em;
+}
+.profile-project-stack {
+  margin-top: 0.35rem;
+  font-size: 0.81rem;
+  color: var(--color-text-secondary);
 }
 .summary-alongside .eyebrow {
   color: var(--color-amber);
@@ -494,6 +499,7 @@
       .skill-filter,
       .skill-hint,
       .profile-work .text-link,
+      .profile-project-stack,
       h3 span,
       .discipline a span
     ) {
@@ -573,7 +579,7 @@
     background: white;
   }
   .recruiter .proof p,
-  .recruiter .project-summaries article > p:last-child,
+  .recruiter .project-summaries article > p:not(.eyebrow, .profile-project-stack),
   .recruiter .contact-options {
     font-size: 9.5pt;
     line-height: 1.35;

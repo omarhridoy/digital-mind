@@ -5,9 +5,9 @@
 **Narrative:** A journey from curiosity to purpose  
 **Primary headline:** I build with curiosity. I rebuild with purpose.
 
-**Version:** 1.9 — Phase 06 implementation approval, 17 December 2026
+**Version:** 1.10 — Phase 07 private review, 17 December 2026
 
-**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phase 06 implementation and UX approved. No public release approved.
+**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved. Phase 08 authorised. No public release approved.
 
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
@@ -844,9 +844,11 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 - [ ] Build Alongside case study first; foreground its cancer origin and later broader care-journey direction. Explain care-plan provenance, consent, role boundaries and safe AI roadmap without medical advice.
 - [ ] Build Rupo case study with local-first architecture, schedule/log data, treatment ribbon, privacy/report sharing and clear pending release gates. Use synthetic sample data.
 - [ ] Build Territory case study with fictional map preview, GPS/privacy/validation and spatial/queue/transaction architecture, and clearly documented implementation status.
-- [ ] Use distinct but coherent visual treatments for each. Keep high-information diagrams as accessible HTML/structured diagrams; optional 3D illustration progressive enhanced. No expensive simultaneous project canvases.
-- [ ] Define architecture diagrams with readable labels and explicit “design” vs “implemented” status. Add at least one verified behind-the-build challenge per project, or clearly mark that not yet supplied and omit from public claims.
+- [x] Use distinct but coherent visual treatments for each. Keep high-information diagrams as accessible HTML/structured diagrams; optional 3D illustration progressive enhanced. No expensive simultaneous project canvases.
+- [x] Define architecture diagrams with readable labels and explicit “design” vs “implemented” status. Add at least one verified behind-the-build challenge per project, or clearly mark that not yet supplied and omit from public claims.
 - [ ] Additional completed app cards only after plans and approval. Repo links private unless they become publicly accessible; verify demo availability.
+
+**Private implementation review:** Creations, Work, Recruiter links and all three case pages render in the loopback review. The distinct presentations and accessible architecture layouts are implemented. Owner confirmation and publication gates in the checklist above remain open. The [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md) records evidence and deviations.
 
 **Done when:** all three pages work on desktop/mobile, tell visitors what the product does and what Omar contributed, separate documented implementation from future features, use approved original assets, and include understandable diagrams. One project can be explored without knowing the cinematic narrative.  
 **Review artifact:** project screenshots/case-study review, technical evidence list and working links.  
@@ -1018,7 +1020,7 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 | 04 Choreography | Approved by owner, 17 Dec 2026 | [Seven-state gallery](docs/phase-reports/phase-04-review.html) and [validation](docs/phase-reports/phase-04-chapters.md). |
 | 05 Experience/recruiter | Visual design and UX approved, 17 Dec 2026 | [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md). Dates, professional claims, résumé, contact and human verification remain open. |
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md). Exact copy, image selection and disclosure permissions pending. |
-| 07 Work/case studies | Not started | Three plans reviewed; verify code/screens/status. |
+| 07 Work/case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, individual attribution, authentic screenshots and publication pending. |
 | 08 Mind graph | Not started | Ontology and routes proposed. |
 | 09 Hardening | Not started | Benchmarks not yet measured. |
 | 10 Launch | Not started | Host/domain/publication approval pending. |
@@ -1037,9 +1039,9 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 - 1.6 (17 Dec 2026) — Omar approved Phase 04 and the single local checkpoint for Phases 00–04. Phase 05 implementation is ready for review. Public professional content remains gated.
 - 1.7 (17 Dec 2026) — Omar approved Phase 05 visual design and UX and authorised its local checkpoint and Phase 06. Release permissions and human verification remain open.
 - 1.8 (17 Dec 2026) — Phase 06 private text-only story, optional memory gallery with fixture coverage, existing Alongside entry and production privacy checks are ready for owner review. Phase 07 remains gated.
-- Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
-
 - 1.9 (17 Dec 2026) — Omar approved Phase 06 implementation and UX and authorised its local checkpoint and Phase 07. Individual disclosure and publication gates remain open.
+- 1.10 (17 Dec 2026) — Phase 07 case studies and Creations are ready for private review. Public claims and future phases remain gated.
+- Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
 
 ## 16. Paste-ready prompt for Codex in VS Code
 

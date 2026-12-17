@@ -2,9 +2,9 @@
 
 Last updated: 17 December 2026
 
-**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phase 06 implementation and UX approved.**
+**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved.**
 
-Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Commit `09bf16d` is the authorised Phase 05 checkpoint on `phase-05-architect-recruiter`. Phase 06 is approved for a local checkpoint on `phase-06-interruption-reconnection`. Study files and review captures remain on disk outside Git.
+Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Commit `09bf16d` is the authorised Phase 05 checkpoint on `phase-05-architect-recruiter`. Commit `b347e50` is the authorised Phase 06 checkpoint on `phase-06-interruption-reconnection`. Phase 07 is uncommitted on `phase-07-creations-case-studies`. Review captures remain on disk outside Git.
 
 The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
 files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
@@ -27,7 +27,7 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 04 Choreography | Approved by owner (17 Dec 2026) | [Gallery](docs/phase-reports/phase-04-review.html), [report](docs/phase-reports/phase-04-chapters.md) and [ADR 0004](docs/decisions/0004-cinematic-chapters.md). Phone views are emulations. |
 | 05 Professional/recruiter | Visual design and UX approved by Omar (17 Dec 2026) | [Report and claim register](docs/phase-reports/phase-05-architect-recruiter.md). Public claims, dates, résumé, contact, physical-device, screen reader and timed human recruiter checks remain open. |
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md), private text-only preview, optional gallery with synthetic fixture coverage. Publication decisions, images and human verification remain open. |
-| 07 Case studies | Not started | Three plans supplied; code/screens/current status unverified. |
+| 07 Case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, attribution, authentic assets and publication remain open. |
 | 08 Mind graph | Not started | Graph model proposed. |
 | 09 Hardening | Not started | No tests or benchmarks yet. |
 | 10 Release | Not started | Host/domain/publication approval pending. |
@@ -104,6 +104,13 @@ For each completed work session, create `docs/phase-reports/phase-NN-name.md`:
 - Production and private narrative Lighthouse reached 100 for Accessibility and Best Practices. Quality checks passed with 33 unit tests and 44 browser cases. The production privacy scan found zero matches across 306 files. The same-device animation profile measured 59.83–59.96 fps against 60 fps in Phase 05. The lifecycle audit released all 482 animated contexts.
 - Owner review uses proposed text with no photographs. Record individual decisions in `private/planning/phase-06-owner-review.md`. The extended `/story` route is deferred. Omar approved the visual direction, implemented functionality, UX and integration, and authorised the local Phase 06 checkpoint and Phase 07. Exact narrative, medical disclosure, photographs and publication remain open.
 
+## Phase 07 owner review
+
+- Creations, the independent Work index, three engineering cases and Recruiter use shared project records. Diagrams and illustrative previews work in HTML without WebGL.
+- [Decision 0007](docs/decisions/0007-project-case-studies.md) and the [testing guide](docs/testing.md) document the publish gate, verification and reproduction. Open the [private preview](http://127.0.0.1:4188/work) and `private/phase-07-review/index.html` or `private/phase-07-review.zip`.
+- The local checks passed with 39 unit tests, 46 production browser cases and 10 private browser cases. Lighthouse returned 100 for Accessibility and Best Practices on the reviewed routes. The production scan found zero hits across 289 artifacts. The controlled performance pass measured 59.88–60.00 fps.
+- Omar approved the implementation, visuals and user experience and authorised a local Phase 07 checkpoint and Phase 08. The private questionnaire, evidence matrix and asset register retain separate decisions on case claims, attribution, status, branding, media, links and future access.
+
 ## Outstanding owner material
 
-See PROJECT.md §14. Existing résumé and all three app plans were used to write the spec, but source code and production outcomes were not verified. Omar will confirm dates, statuses, project demonstrations, actual technical contributions, story copy, photo approvals, contact links and additional projects at the relevant checkpoints.
+See PROJECT.md §14. The Phase 07 source review backs the private draft. Omar still needs to confirm current project distribution and status, individual contributions, professional dates, demos, approved screenshots, story copy, photo selection and contact links.

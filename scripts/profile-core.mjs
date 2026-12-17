@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test'
 
 // Local production preview only. These probes never ship with the page.
-const url = 'http://127.0.0.1:4173/'
+const url = `http://127.0.0.1:${process.env.DIGITAL_MIND_E2E_PORT ?? '4173'}/`
 function observeDraws() {
   const probe = (window.coreProbe = {
     calls: 0,

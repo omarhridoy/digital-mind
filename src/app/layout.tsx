@@ -4,6 +4,7 @@ import { getSiteContent } from '@/content'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import './globals.css'
+import './projects.css'
 import { site } from '@/lib/site'
 
 const spaceGrotesk = localFont({
@@ -51,7 +52,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader navigation={content.navigation} isLocalPreview={isLocalPreview} />
+        <SiteHeader
+          navigation={content.navigation}
+          isLocalPreview={isLocalPreview}
+          hasPrivateCaseStudies={content.projects.some(
+            (project) => project.caseStudy?.approval === 'pending',
+          )}
+        />
         {children}
         <SiteFooter isLocalPreview={isLocalPreview} />
       </body>

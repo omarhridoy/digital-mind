@@ -5,9 +5,11 @@ import { ChapterMenu } from './living-core/chapter-menu'
 export function SiteHeader({
   navigation,
   isLocalPreview,
+  hasPrivateCaseStudies,
 }: {
   navigation: NavigationItem[]
   isLocalPreview: boolean
+  hasPrivateCaseStudies: boolean
 }) {
   return (
     <header className="site-header">
@@ -41,7 +43,11 @@ export function SiteHeader({
         </details>
       </div>
       {isLocalPreview ? (
-        <p className="preview-ribbon">Local preview · draft project concepts</p>
+        <p className="preview-ribbon">
+          {hasPrivateCaseStudies
+            ? 'Private preview · case study drafts'
+            : 'Local preview · draft project concepts'}
+        </p>
       ) : null}
     </header>
   )

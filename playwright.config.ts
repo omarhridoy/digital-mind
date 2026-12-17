@@ -1,9 +1,12 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:4173'
+const projectReview = process.env.DIGITAL_MIND_E2E_PREVIEW === '1'
+const port = projectReview ? '4188' : (process.env.DIGITAL_MIND_E2E_PORT ?? '4173')
+const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: './tests/e2e',
+  outputDir: projectReview ? './private/test-results-project-review' : './test-results',
   fullyParallel: true,
   workers: 2,
   forbidOnly: Boolean(process.env.CI),
@@ -33,7 +36,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run start -- --port 4173',
+    command: projectReview ? 'node scripts/review-projects.mjs' : `npm run start -- --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

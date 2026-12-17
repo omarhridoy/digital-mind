@@ -9,6 +9,33 @@ const exists = async (name) =>
 const draft = JSON.parse(await readFile('private/planning/story-review.json', 'utf8'))
 const careerPath = 'private/planning/career-review.json'
 const career = (await exists(careerPath)) ? JSON.parse(await readFile(careerPath, 'utf8')) : null
+const projectMode = process.argv.includes('--projects')
+const projects = projectMode
+  ? JSON.parse(await readFile('private/planning/project-review.json', 'utf8'))
+  : null
+const projectMarkers = projects
+  ? [
+      'project-review.json',
+      'phase-07-technical-evidence.md',
+      'phase-07-owner-review.md',
+      'phase-07-asset-register.md',
+      'phase-07-review.zip',
+      ...Object.entries(projects).flatMap(([slug, study]) => [
+        '/work/' + slug,
+        study.shortSummary,
+        study.overview.text,
+        study.statusDetail.text,
+        study.preview?.caption,
+        study.preview?.screenshot?.src,
+        study.architecture.title,
+        study.architecture.summary,
+        ...study.architecture.steps.map((step) => step.detail),
+        ...study.sections.flatMap((section) => section.claims.map((claim) => claim.text)),
+        study.contribution?.text,
+        study.demo?.href,
+      ]),
+    ]
+  : []
 const chapterCopy = Object.values(draft.chapters).flatMap(({ lead, paragraphs }) => [
   lead,
   ...paragraphs,
@@ -47,6 +74,7 @@ const needles = [
       'phase-06-owner-review.md',
       'story-gallery.json',
       'Synthetic gallery fixture',
+      ...projectMarkers,
     ].filter(Boolean),
   ),
 ]
@@ -108,6 +136,7 @@ console.log(
       scanned,
       markers: markers.length,
       storyNotes: chapterCopy.length + Number(Boolean(draft.bridge)),
+      projectMarkers: projectMarkers.filter(Boolean).length,
       hits,
     },
     null,

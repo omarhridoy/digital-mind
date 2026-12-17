@@ -56,3 +56,51 @@ Compress-Archive -Path 'private/phase-06-review/*' -DestinationPath 'private/pha
 ```
 
 Extract the archive and open `index.html`. Verify both local videos and representative image links. Keep the ZIP private. Automated checks do not provide physical-device, human assistive-technology or timed recruiter usability sign-off.
+
+## Phase 07 case studies
+
+Start `node scripts/review-projects.mjs` on the owner's computer. The process requires the ignored
+project input and listens at `127.0.0.1:4188`. In a second terminal run:
+
+```powershell
+$env:DIGITAL_MIND_E2E_PREVIEW = '1'
+npm run test:e2e -- tests/e2e/projects.spec.ts
+Remove-Item Env:DIGITAL_MIND_E2E_PREVIEW
+node scripts/capture-projects.mjs
+```
+
+The browser suite checks case links, history, invalid identifiers, no-script diagrams, native
+keyboard/touch disclosures, missing optional material, Recruiter, reversible Creations and imagery
+failure under the static fallback. The capture command writes 17 stills, two interaction recordings
+and 32 script-free layout checks at eight widths. Pass `--stills` to refresh the screenshots without
+re-recording the interactions. The path for authentic screenshots is still awaiting a cleared file.
+
+Use a fresh loopback port for the production suite if an earlier preview is running. Include the
+project review variable in the production isolation build with the story and career variables above.
+
+```powershell
+$env:DIGITAL_MIND_PROJECT_REVIEW_FILE = (Resolve-Path private/planning/project-review.json).Path
+npm run build
+node scripts/scan-story-build.mjs --projects
+$env:DIGITAL_MIND_E2E_PORT = '4180'
+npm run test:e2e
+```
+
+Run `node scripts/profile-core.mjs` with a current production process on that port and the same
+browser, hardware and settings as the Phase 06 pass. Run mobile Lighthouse on the loopback Work,
+case study, Recruiter and Creations routes. Separate profiling and auditing from capture.
+
+Collect the logs and measurements into `private/phase-07-evidence/` as named in
+`scripts/package-project-review.mjs`. Then run:
+
+```powershell
+node scripts/package-project-review.mjs
+node scripts/verify-project-gallery.mjs
+Compress-Archive -Path 'private/phase-07-review/*' -DestinationPath 'private/phase-07-review.zip' -Force
+Expand-Archive -LiteralPath 'private/phase-07-review.zip' -DestinationPath 'private/phase-07-zip-check' -Force
+node scripts/verify-project-gallery.mjs private/phase-07-zip-check/index.html
+```
+
+The offline verifier decodes stills, plays and seeks the two recordings, resolves local files and
+checks gallery reflow. Browser emulations and automated audits leave physical devices, assistive
+technology and timed human recruiter usability as open checks.

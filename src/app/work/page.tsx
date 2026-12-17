@@ -5,26 +5,31 @@ import { ProjectCard } from '@/components/project-card'
 
 export const metadata: Metadata = {
   title: 'Work',
-  description: 'Purpose-led project concepts and case study foundations.',
+  description: 'Selected product and engineering work.',
 }
 
 export default async function WorkPage() {
   const { projects } = await getSiteContent()
+  const hasStudies = projects.some((project) => project.caseStudy)
 
   return (
     <main id="main" className="page-shell inner-page">
       <header className="page-intro">
-        <p className="eyebrow">Selected work</p>
-        <h1>Ideas with a human point of view.</h1>
-        <p className="intro-copy">
-          Purpose-led project directions, presented as concepts until their public details are
-          verified.
-        </p>
+        <h1>{hasStudies ? 'Selected work' : 'Ideas with a human point of view.'}</h1>
+        {hasStudies && (
+          <p className="intro-copy">
+            Three projects in care, wellness and outdoor activity. Explore the products and the
+            engineering decisions behind them.
+          </p>
+        )}
+        <Link className="text-link" href="/recruiter">
+          Recruiter view <span aria-hidden="true">↗</span>
+        </Link>
       </header>
       {projects.length > 0 ? (
         <div className="project-grid">
           {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard key={project.id} project={project} heading="h2" />
           ))}
         </div>
       ) : (

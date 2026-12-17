@@ -29,7 +29,7 @@ Open `http://localhost:3000`.
 
 - `/` — Living Core journey with a Chapters menu and a static option for every section
 - `/#home`, `/#curiosity`, `/#experience`, `/#story`, `/#purpose`, `/#work` and `/#contact` — direct chapter entries
-- `/work` and `/work/[slug]` — local concept cards and case-study template
+- `/work` and `/work/[slug]` — Work index and engineering case studies in the Phase 07 private preview
 - `/mind` — accessible static chapter list grouped into three clusters
 - `/recruiter` — separate HTML-first recruiter view
 
@@ -59,6 +59,18 @@ ordinary dev server and the production build retain the existing chapter descrip
 Open `private/phase-06-review/index.html` or extract `private/phase-06-review.zip` and open its
 `index.html`. The recordings, transcript, gallery fixtures, questionnaire and verification notes
 work from disk. Record content decisions in `private/planning/phase-06-owner-review.md`.
+
+### Private Phase 07 review
+
+Run `node scripts/review-projects.mjs` with the ignored `private/planning/project-review.json`.
+Open [Creations](http://127.0.0.1:4188/#work), [Work](http://127.0.0.1:4188/work),
+[Alongside](http://127.0.0.1:4188/work/alongside), [Rupo](http://127.0.0.1:4188/work/rupo),
+[Territory](http://127.0.0.1:4188/work/territory) or [Recruiter](http://127.0.0.1:4188/recruiter#projects).
+This process binds to loopback, uses an ignored build directory and includes the existing owner story and career inputs when supplied.
+
+Open `private/phase-07-review/index.html` from disk or extract `private/phase-07-review.zip`.
+The gallery includes stills, recordings, the project evidence matrix, asset register and owner
+questionnaire. Keep the preview and review package on the owner's machine.
 
 ## Toolchain
 
@@ -125,3 +137,4 @@ publish or deploy without Omar's approval.
 - `docs/decisions/0004-cinematic-chapters.md`: seven presets, transitions and resource boundaries.
 - `docs/decisions/0005-professional-evidence.md` covers professional claims, shared data and résumé checks.
 - `docs/decisions/0006-private-story-and-memory-gallery.md` covers the private narrative, gallery and publication boundary.
+- `docs/decisions/0007-project-case-studies.md` covers the shared case-study model, evidence states and publication decisions.

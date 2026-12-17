@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import type { ProjectContent } from '@/content/schema'
+import { projectStages } from '@/content/projects'
+import { ProjectPreview } from './case-study'
 
 function ProjectArtwork({ slug }: { slug: string }) {
   if (slug === 'alongside') {
@@ -57,16 +59,53 @@ function ProjectArtwork({ slug }: { slug: string }) {
   )
 }
 
-export function ProjectCard({ project }: { project: ProjectContent }) {
+export function ProjectCard({
+  project,
+  heading: Heading = 'h3',
+}: {
+  project: ProjectContent
+  heading?: 'h2' | 'h3'
+}) {
+  const study = project.caseStudy
   return (
-    <article className={`project-card project-${project.slug}`}>
-      <ProjectArtwork slug={project.slug} />
+    <article className={`project-card project-${project.slug}${study ? ' case-card' : ''}`}>
+      {study?.preview ? (
+        <ProjectPreview compact preview={study.preview} />
+      ) : (
+        !study && <ProjectArtwork slug={project.slug} />
+      )}
       <div className="project-card-body">
-        <p className="eyebrow">{project.theme} · Concept preview</p>
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-        <Link className="text-link" href={`/work/${project.slug}`}>
-          Explore the {project.title} concept <span aria-hidden="true">↗</span>
+        <p className="eyebrow case-category">
+          {study?.category ?? project.theme + ' · Concept preview'}
+        </p>
+        <Heading>{project.title}</Heading>
+        <p>{study?.shortSummary ?? project.summary}</p>
+        {study && (
+          <>
+            <p className="card-stage">{projectStages[study.status]}</p>
+            <ul className="case-technologies" aria-label="Technologies present in source">
+              {study.technologies.map((tech) => (
+                <li key={tech.id}>{tech.label}</li>
+              ))}
+            </ul>
+            {study.contribution && <p>{study.contribution.text}</p>}
+            {study.demo && (
+              <a className="text-link" href={study.demo.href}>
+                {study.demo.label}
+              </a>
+            )}
+          </>
+        )}
+        <Link className="text-link" href={`/work/${project.slug}`} prefetch={false}>
+          {study ? (
+            <>
+              <span>Read case study</span>
+              <span className="visually-hidden"> for {project.title}</span>
+            </>
+          ) : (
+            `Explore the ${project.title} concept`
+          )}{' '}
+          <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </article>

@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getSiteContent } from '@/content'
+import { CaseStudyView } from '@/components/case-study'
+import { site } from '@/lib/site'
 
 type ProjectRouteProps = {
   params: Promise<{ slug: string }>
@@ -18,17 +20,27 @@ export async function generateMetadata({ params }: ProjectRouteProps): Promise<M
   const project = projects.find((item) => item.slug === slug)
 
   return {
-    title: project?.title ?? 'Work',
-    description: project ? `${project.title} concept preview.` : undefined,
+    title: project?.visibility === 'public' ? project.title : 'Work',
+    description:
+      project?.visibility === 'public' ? project.caseStudy?.shortSummary : site.description,
   }
 }
 
 export default async function ProjectPage({ params }: ProjectRouteProps) {
   const { slug } = await params
-  const { projects } = await getSiteContent()
+  const { projects, career } = await getSiteContent()
   const project = projects.find((item) => item.slug === slug)
 
   if (!project) notFound()
+  if (project.caseStudy)
+    return (
+      <CaseStudyView
+        project={project}
+        study={project.caseStudy}
+        career={career}
+        projects={projects}
+      />
+    )
 
   return (
     <main id="main" className="page-shell inner-page project-detail">

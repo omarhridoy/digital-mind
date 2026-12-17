@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { SiteContent } from '@/content/schema'
 import { Claim } from './experience'
+import { projectStages } from '@/content/projects'
 
 export function SelectedWork({ projects, career }: Pick<SiteContent, 'projects' | 'career'>) {
   const demo = career.examples.filter((item) => item.projectId === 'portfolio')
@@ -29,15 +30,21 @@ export function SelectedWork({ projects, career }: Pick<SiteContent, 'projects' 
           {projects.map((project) => (
             <article key={project.id} className={'summary-' + project.slug}>
               <p className="eyebrow">
-                {project.visibility === 'local-preview' ? 'Concept · ' : ''}
-                {project.theme}
+                {project.caseStudy
+                  ? projectStages[project.caseStudy.status]
+                  : 'Concept · ' + project.theme}
               </p>
               <h3>
-                <Link href={'/work/' + project.slug}>
+                <Link href={'/work/' + project.slug} prefetch={false}>
                   {project.title} <span aria-hidden="true">↗</span>
                 </Link>
               </h3>
-              <p>{project.summary}</p>
+              <p>{project.caseStudy?.shortSummary ?? project.summary}</p>
+              {!!project.caseStudy?.technologies.length && (
+                <p className="profile-project-stack">
+                  {project.caseStudy.technologies.map((tech) => tech.label).join(' · ')}
+                </p>
+              )}
               {career.examples
                 .filter((item) => item.projectId === project.id)
                 .map((item) => (

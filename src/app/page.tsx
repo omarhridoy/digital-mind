@@ -122,6 +122,11 @@ export default async function HomePage() {
                       <br />
                       {skillNames.join(' · ')}
                     </p>
+                  ) : id === 'creations' && projects.some((project) => project.caseStudy) ? (
+                    <p>
+                      Curiosity and purpose take shape in three products, each with a different
+                      problem to solve.
+                    </p>
                   ) : (
                     <p>{node.description}</p>
                   )}
@@ -137,7 +142,9 @@ export default async function HomePage() {
                       <Link className="text-link" href={'/work/' + featured.slug} prefetch={false}>
                         Explore {featured.title} <span aria-hidden="true">↗</span>
                       </Link>
-                      {featured.visibility === 'local-preview' && <span>Concept preview</span>}
+                      {featured.visibility === 'local-preview' && (
+                        <span>{featured.caseStudy ? 'Private case study' : 'Concept preview'}</span>
+                      )}
                     </aside>
                   )}
                   {id === 'architect' && (
@@ -147,10 +154,19 @@ export default async function HomePage() {
                     </Link>
                   )}
                   {id === 'creations' && projects.length > 0 && (
-                    <ul className="concept-links" aria-label="Project concepts">
+                    <ul
+                      className={`concept-links${projects.some((project) => project.caseStudy) ? ' creation-branches' : ''}`}
+                      aria-label="Featured projects"
+                    >
                       {projects.map((project) => (
                         <li key={project.id}>
-                          <Link href={'/work/' + project.slug}>{project.title}</Link>
+                          <Link href={'/work/' + project.slug} prefetch={false}>
+                            <span>
+                              <strong>{project.title}</strong>
+                              {project.caseStudy && <small>{project.caseStudy.category}</small>}
+                            </span>
+                            {project.caseStudy && <span aria-hidden="true">↗</span>}
+                          </Link>
                         </li>
                       ))}
                     </ul>
