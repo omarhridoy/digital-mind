@@ -1,0 +1,209 @@
+html:has(.story-skip:focus) {
+  scroll-behavior: auto;
+}
+
+.chapter[tabindex='-1']:focus {
+  outline: none;
+}
+
+:is(.architect, .interruption, .story-editorial) .chapter-actions {
+  flex-wrap: wrap;
+}
+
+.chapter.story-editorial {
+  padding-block: 3rem;
+}
+
+.chapter.story-editorial h2 {
+  font-size: clamp(2.1rem, 4.15vw, 4.15rem);
+  line-height: 1.02;
+  margin-block: 0.8rem 1.35rem;
+}
+
+.story-editorial .chapter-copy {
+  width: min(47%, 34rem);
+}
+
+.story-editorial .chapter-copy :is(.story-prose, .story-bridge) p {
+  max-width: 47ch;
+  font-size: 0.975rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.story-editorial .chapter-copy .story-prose p + p {
+  margin-top: 0.75rem;
+}
+
+.story-editorial .chapter-copy .story-prose .story-lead {
+  color: var(--color-text);
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.12rem, 2vw, 1.55rem);
+  line-height: 1.25;
+  text-wrap: balance;
+  margin-bottom: 1.25rem;
+}
+
+.story-editorial.reconnection .chapter-copy .story-prose .story-lead {
+  color: var(--color-amber);
+}
+
+.story-bridge {
+  border-inline-start: 1px solid var(--color-amber);
+  margin-top: 1.3rem;
+  padding-inline-start: 1rem;
+}
+
+.story-bridge .text-link {
+  margin-top: 0.25rem;
+  margin-inline-end: 0.8rem;
+  color: var(--color-amber);
+}
+
+.story-bridge > span {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.story-editorial .chapter-actions .text-link {
+  margin-top: 0.8rem;
+}
+
+.memory-gallery {
+  margin-top: 2rem;
+}
+
+.memory-gallery h3,
+.memory-viewer h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.memory-frames {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: clamp(0.8rem, 2vw, 1.5rem);
+  row-gap: 1.8rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.memory-gallery figure {
+  margin: 0;
+  min-width: 0;
+}
+.memory-frames figure:only-child {
+  max-width: 24rem;
+  grid-column: 1 / -1;
+}
+.memory-frames .memory-portrait {
+  width: 88%;
+  justify-self: center;
+}
+.memory-frames a {
+  display: block;
+  padding: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 0.6rem 1.5rem #0005;
+}
+.memory-frames a:hover {
+  border-color: var(--color-ice);
+}
+.memory-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.memory-gallery figcaption {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.55rem;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+.memory-gallery time {
+  color: var(--color-ice);
+}
+.memory-failure {
+  display: grid;
+  align-content: center;
+  padding: 0.8rem;
+  min-height: 5rem;
+  font-size: 0.8rem;
+}
+
+.memory-viewer {
+  width: min(calc(100% - 1.5rem), 66rem);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: clamp(0.65rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-surface);
+  text-shadow: none;
+  overscroll-behavior: contain;
+}
+.memory-viewer::backdrop {
+  background: rgb(8 11 18 / 91%);
+}
+.memory-viewer-header,
+.memory-viewer-nav {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.memory-viewer figure {
+  margin-block: 0.65rem;
+}
+.memory-viewer img {
+  width: auto;
+  max-width: 100%;
+  max-height: 62dvh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.memory-viewer .button {
+  font-size: 0.8rem;
+}
+.memory-viewer [aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: default;
+}
+.memory-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .journey:has(.story-editorial)
+    .scene-rail:is([data-chapter='interruption'], [data-chapter='reconnection'])
+    .motion-switch {
+    top: 0.55rem;
+    bottom: auto;
+  }
+  .chapter.story-editorial {
+    align-items: flex-start;
+    padding-block: clamp(12rem, 34svh, 17rem) 3.5rem;
+  }
+  .story-editorial .chapter-copy {
+    width: min(100%, 33rem);
+  }
+  .story-editorial .hero-art-wrap {
+    height: clamp(13rem, 35svh, 18rem);
+  }
+  .chapter.story-editorial h2 {
+    font-size: clamp(2.05rem, 9vw, 3.8rem);
+  }
+}

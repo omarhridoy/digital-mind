@@ -15,7 +15,7 @@ export const approvedContent: SiteContent = {
   ],
   projects: [],
   career: emptyCareer(),
-  story: [],
+  story: null,
   mind: {
     clusters: [
       { id: 'curiosity-craft', label: 'Curiosity & Craft' },

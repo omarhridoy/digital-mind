@@ -1,7 +1,7 @@
 # The Digital Mind
 
 The Digital Mind is Omar Salauddin's private portfolio project. Omar has approved Phases 00–04,
-including the seven-chapter Living Core, and the Phase 05 visual design and user experience.
+including the seven-chapter Living Core, the Phase 05 visual design and user experience, and the Phase 06 implementation and UX.
 The preview remains private.
 
 ## Local development on Windows
@@ -49,6 +49,17 @@ Open `private/phase-05-review/index.html` from disk and answer
 The [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md) gives the capture commands
 and separates implemented features from outstanding publication decisions.
 
+### Private Phase 06 review
+
+Run `node scripts/review-story.mjs` with the ignored `private/planning/story-review.json`.
+Open [Interruption](http://127.0.0.1:4186/#story) or [Reconnection](http://127.0.0.1:4186/#purpose).
+This preview binds to loopback and uses `private/next-story-review` for development output. The
+ordinary dev server and the production build retain the existing chapter descriptions. Keep the preview on the owner's computer.
+
+Open `private/phase-06-review/index.html` or extract `private/phase-06-review.zip` and open its
+`index.html`. The recordings, transcript, gallery fixtures, questionnaire and verification notes
+work from disk. Record content decisions in `private/planning/phase-06-owner-review.md`.
+
 ## Toolchain
 
 Phase 00 verified live Context7, Playwright, Chrome DevTools and Blender MCP connections. Results,
@@ -72,6 +83,7 @@ server on `127.0.0.1:4173` and checks desktop and mobile routes. Routine screens
 `test-results/routes/` so the phase evidence stays intact. See the [Phase 04 report](docs/phase-reports/phase-04-chapters.md)
 for profiling commands and test conditions. Open the [review gallery](docs/phase-reports/phase-04-review.html)
 directly from disk to compare the three recordings, rendered frames and static alternatives.
+The [testing guide](docs/testing.md) covers private Phase 06 verification and package reproduction.
 Review media in `docs/phase-reports/assets/` and the Phase 01 study directory are local-only.
 The galleries need their local assets. A fresh checkout includes the runtime artwork and fonts.
 
@@ -112,3 +124,4 @@ publish or deploy without Omar's approval.
 - `docs/decisions/0003-living-core.md`: renderer, native scroll and fallback decisions.
 - `docs/decisions/0004-cinematic-chapters.md`: seven presets, transitions and resource boundaries.
 - `docs/decisions/0005-professional-evidence.md` covers professional claims, shared data and résumé checks.
+- `docs/decisions/0006-private-story-and-memory-gallery.md` covers the private narrative, gallery and publication boundary.

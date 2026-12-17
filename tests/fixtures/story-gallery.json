@@ -1,0 +1,39 @@
+{
+  "chapters": {
+    "interruption": {
+      "permission": { "state": "proposed" },
+      "lead": "Synthetic gallery fixture",
+      "paragraphs": ["Review the image controls and the reading order."]
+    },
+    "reconnection": {
+      "permission": { "state": "proposed" },
+      "lead": "Synthetic purpose fixture",
+      "paragraphs": ["The photographic layouts use abstract graphics for this test."]
+    }
+  },
+  "memories": {
+    "order": "chronological",
+    "entries": [
+      {
+        "id": "landscape",
+        "src": "/images/memories/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.webp",
+        "width": 900,
+        "height": 550,
+        "alt": "Amber study, synthetic landscape",
+        "date": "2026-07",
+        "caption": "Synthetic landscape for layout review.",
+        "permission": { "state": "proposed" }
+      },
+      {
+        "id": "portrait",
+        "src": "/images/memories/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.webp",
+        "width": 600,
+        "height": 800,
+        "alt": "Blue study, synthetic portrait",
+        "date": "2026-04",
+        "caption": "Synthetic portrait for layout review.",
+        "permission": { "state": "proposed" }
+      }
+    ]
+  }
+}

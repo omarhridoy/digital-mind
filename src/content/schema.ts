@@ -1,4 +1,5 @@
 import { validateCareer, type Career } from './career'
+import { validateStory, type Story } from './story'
 
 export type Visibility = 'public' | 'local-preview'
 
@@ -25,13 +26,6 @@ export type ProjectContent = {
   visibility: Visibility
 }
 
-export type StoryContent = {
-  id: string
-  title: string
-  body: string
-  visibility: Visibility
-}
-
 export type MindCluster = {
   id: string
   label: string
@@ -55,7 +49,7 @@ export type SiteContent = {
   navigation: NavigationItem[]
   projects: ProjectContent[]
   career: Career
-  story: StoryContent[]
+  story: Story | null
   mind: {
     clusters: MindCluster[]
     nodes: MindNode[]
@@ -88,10 +82,7 @@ export function validateSiteContent(content: SiteContent, preview = false): void
     content.projects.map((project) => project.slug),
     'Project slugs',
   )
-  if (
-    !preview &&
-    [...content.projects, ...content.story].some((item) => item.visibility !== 'public')
-  )
+  if (!preview && content.projects.some((item) => item.visibility !== 'public'))
     throw Error('Preview content in public dataset')
   if (!preview && content.profile.roleLine && !content.career.roleEvidenceId)
     throw Error('Missing public role approval')
@@ -100,10 +91,7 @@ export function validateSiteContent(content: SiteContent, preview = false): void
       throw Error('Invalid project reference')
   }
   validateCareer(content.career, content.projects, preview)
-  assertUnique(
-    content.story.map((item) => item.id),
-    'Story IDs',
-  )
+  validateStory(content.story, content.projects, preview)
   assertUnique(
     content.mind.clusters.map((cluster) => cluster.id),
     'Mind cluster IDs',

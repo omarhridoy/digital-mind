@@ -42,15 +42,17 @@ export const vertex = `
       if(quiet > 0.) {
         // Keep the outer clusters visible and loosen the space between them.
         vec3 drift = normalize(position + vec3(.01,.04,.01));
-        p += quiet * (drift*.24 + vec3(.09*wave*arc, -.22*position.x, .12*drift.y));
-        float separated = smoothstep(.18,.4,abs(u-.5));
-        visibility *= mix(1.,mix(.07,.74,separated),quiet);
+        float loose = smoothstep(-.62,.69,wave);
+        p += quiet * (drift*.18 + vec3(.18*wave*arc*loose, -.19*position.x, .12*drift.y));
+        float ends = smoothstep(.18,.43,abs(u-.5));
+        float remaining = mix(.53,.075,loose);
+        visibility *= mix(1.,mix(remaining,.77,ends),quiet);
         warmth *= 1.-quiet;
       }
       if(reconnect > 0.) {
         p += reconnect*vec3(.13*sin(3.*position.y), .19*sin(position.x*3.4), .21*position.x);
-        float bridge = smoothstep(.26,.88,reconnect+.18*position.x-.24*wave);
-        warmth = mix(warmth,1.,bridge * smoothstep(-.84,.5,wave));
+        float bridge = smoothstep(.25,.96,reconnect+.11*position.x-.19*wave);
+        warmth = mix(warmth,1.,bridge * smoothstep(-.15,.86,wave) * .9);
       }
       if(grow > 0.) {
         vec3 start = shoots[a], end = shoots[b];
@@ -87,6 +89,7 @@ export const vertex = `
     tint = mix(blue,amber,warmth);
     intensity = visibility * light.z * (.51 + .51*depth) * (1. + motion*(.13*breath + pulse*(.48 + signal*.85)));
     intensity *= 1.-.29*order-.12*grow;
+    intensity *= 1.-quiet*(route.w == 255. ? .69 : .15);
     // Bring out localized dust without adding geometry or enlarging hot nodes.
     intensity *= 1.+(order+grow+mature)*.85*step(1.,light.y)*(1.-smoothstep(4.,8.,light.y));
     intensity *= 1.-.27*smoothstep(15.,90.,light.y)*signal;

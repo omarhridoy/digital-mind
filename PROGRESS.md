@@ -2,9 +2,9 @@
 
 Last updated: 17 December 2026
 
-**Phases 00–04 approved. Phase 05 visual design and user experience approved.**
+**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phase 06 implementation and UX approved.**
 
-Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Omar authorised the Phase 05 local checkpoint on `phase-05-architect-recruiter`. Study files and review captures remain on disk outside Git.
+Commit `3d65bf2` on `phase-04-cinematic-chapters` contains Phases 00–04. Commit `09bf16d` is the authorised Phase 05 checkpoint on `phase-05-architect-recruiter`. Phase 06 is approved for a local checkpoint on `phase-06-interruption-reconnection`. Study files and review captures remain on disk outside Git.
 
 The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
 files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
@@ -26,7 +26,7 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 03 Living Core | Approved by owner (17 Dec 2026) | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). No reproducible material resource leak. |
 | 04 Choreography | Approved by owner (17 Dec 2026) | [Gallery](docs/phase-reports/phase-04-review.html), [report](docs/phase-reports/phase-04-chapters.md) and [ADR 0004](docs/decisions/0004-cinematic-chapters.md). Phone views are emulations. |
 | 05 Professional/recruiter | Visual design and UX approved by Omar (17 Dec 2026) | [Report and claim register](docs/phase-reports/phase-05-architect-recruiter.md). Public claims, dates, résumé, contact, physical-device, screen reader and timed human recruiter checks remain open. |
-| 06 Survivor story | Not started | Exact disclosure, photos and permission required. |
+| 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md), private text-only preview, optional gallery with synthetic fixture coverage. Publication decisions, images and human verification remain open. |
 | 07 Case studies | Not started | Three plans supplied; code/screens/current status unverified. |
 | 08 Mind graph | Not started | Graph model proposed. |
 | 09 Hardening | Not started | No tests or benchmarks yet. |
@@ -95,6 +95,14 @@ For each completed work session, create `docs/phase-reports/phase-NN-name.md`:
 - `npm run check` passed lint, TypeScript and 28 unit tests. `npm run build` and `npm run test:e2e` passed with 40 browser cases and two intentional desktop skips. The keyboard chapter navigation test passed six additional desktop repetitions after a focus scroll fix.
 - `node scripts/capture-recruiter.mjs` passed eight widths, evidence filters, keyboard targets, script-free reading and print checks. The tagged A4 draft fits one page. Mobile Lighthouse scored 100 for accessibility and best practices on both builds. Indexing remains disabled.
 - Omar personally reviewed and approved the Phase 05 design and UX. Specific claims, dates, destinations and a redacted PDF still require owner approval. Physical-device, screen reader and timed human recruiter checks remain open. Omar authorised Phase 06 after the local Phase 05 checkpoint.
+
+## Phase 06 implementation approval
+
+- [Phase report](docs/phase-reports/phase-06-interruption-reconnection.md), [ADR 0006](docs/decisions/0006-private-story-and-memory-gallery.md) and [verification commands](docs/testing.md).
+- The private preview runs on `127.0.0.1:4186` with `node scripts/review-story.mjs`. Review `/#story`, `/#purpose` and the Alongside bridge. Open `private/phase-06-review/index.html` from disk or extract `private/phase-06-review.zip`.
+- The two chapters extend the existing renderer with gentler dispersion and selective amber reconnection. Native links bypass the chapters. The story renders as HTML with paused, reduced or unavailable WebGL.
+- Production and private narrative Lighthouse reached 100 for Accessibility and Best Practices. Quality checks passed with 33 unit tests and 44 browser cases. The production privacy scan found zero matches across 306 files. The same-device animation profile measured 59.83–59.96 fps against 60 fps in Phase 05. The lifecycle audit released all 482 animated contexts.
+- Owner review uses proposed text with no photographs. Record individual decisions in `private/planning/phase-06-owner-review.md`. The extended `/story` route is deferred. Omar approved the visual direction, implemented functionality, UX and integration, and authorised the local Phase 06 checkpoint and Phase 07. Exact narrative, medical disclosure, photographs and publication remain open.
 
 ## Outstanding owner material
 

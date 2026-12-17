@@ -5,9 +5,9 @@
 **Narrative:** A journey from curiosity to purpose  
 **Primary headline:** I build with curiosity. I rebuild with purpose.
 
-**Version:** 1.7 — Phase 05 visual and UX approval, 17 December 2026
+**Version:** 1.9 — Phase 06 implementation approval, 17 December 2026
 
-**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. No public release approved.
+**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phase 06 implementation and UX approved. No public release approved.
 
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
@@ -825,10 +825,11 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 
 - [ ] Omar reviews/edits draft narrative, dates and intended medical disclosure. Explicitly decide whether diagnosis details, treatment completion timing and story should appear in search previews/AI index.
 - [ ] Collect selected photos and captions; check third-party permissions, remove private metadata and identifying clinical details from public derivatives. Keep original files private. If no photos are ready, use approved text-only story.
-- [ ] Implement accessible editorial memory gallery with contextual captions and optional expansion, responsive images, dismissible overlay if used and proper focus management; allow skip/direct Work.
-- [ ] Connect quiet core and gold transition to the story without overdramatic effects; text stays legible throughout.
-- [ ] Build extended `/story` only if sufficient approved content exists. Link from Reconnection to Alongside without claiming app outcomes.
-- [ ] Test with reduced motion, keyboard/touch, image loading failure and story skip. Preview all images and social sharing metadata with owner.
+- [x] Implement accessible editorial memory gallery with contextual captions and optional expansion, responsive images, dismissible overlay and focus management. Verify with synthetic fixtures. Provide skip/direct Work.
+- [x] Connect the quiet core and gold transition to the provisional private story. Preserve text alternatives and existing navigation.
+- [x] Evaluate extended `/story` and defer until distinct approved content is available. Link from Reconnection to the existing Alongside concept in private review.
+- [x] Test with reduced motion, keyboard/touch, synthetic image loading failure and story skip.
+- [ ] Review actual images, final wording and any social metadata with Omar before release.
 
 **Done when:** Omar approves the exact publicly visible story/images and their discoverability; site works if visitors bypass it; no identifiable medical records or unapproved third parties.  
 **Review artifact:** final story transcript, approved image manifest, two responsive captures.  
@@ -1016,7 +1017,7 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 | 03 Living Core | Approved by owner, 17 Dec 2026 | [Visual review](docs/phase-reports/phase-03-review.html) and [technical closeout](docs/phase-reports/phase-03-closeout.md). Physical phones remain untested. |
 | 04 Choreography | Approved by owner, 17 Dec 2026 | [Seven-state gallery](docs/phase-reports/phase-04-review.html) and [validation](docs/phase-reports/phase-04-chapters.md). |
 | 05 Experience/recruiter | Visual design and UX approved, 17 Dec 2026 | [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md). Dates, professional claims, résumé, contact and human verification remain open. |
-| 06 Survivor story | Not started | Consent and photo selection pending. |
+| 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md). Exact copy, image selection and disclosure permissions pending. |
 | 07 Work/case studies | Not started | Three plans reviewed; verify code/screens/status. |
 | 08 Mind graph | Not started | Ontology and routes proposed. |
 | 09 Hardening | Not started | Benchmarks not yet measured. |
@@ -1035,7 +1036,10 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 - 1.5 (17 Dec 2026) — Omar approved Phase 03 and authorized Phase 04 after technical closeout. The seven approved states now share one renderer.
 - 1.6 (17 Dec 2026) — Omar approved Phase 04 and the single local checkpoint for Phases 00–04. Phase 05 implementation is ready for review. Public professional content remains gated.
 - 1.7 (17 Dec 2026) — Omar approved Phase 05 visual design and UX and authorised its local checkpoint and Phase 06. Release permissions and human verification remain open.
+- 1.8 (17 Dec 2026) — Phase 06 private text-only story, optional memory gallery with fixture coverage, existing Alongside entry and production privacy checks are ready for owner review. Phase 07 remains gated.
 - Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
+
+- 1.9 (17 Dec 2026) — Omar approved Phase 06 implementation and UX and authorised its local checkpoint and Phase 07. Individual disclosure and publication gates remain open.
 
 ## 16. Paste-ready prompt for Codex in VS Code
 

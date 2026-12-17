@@ -4,6 +4,7 @@ import { chromium } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 
 const browser = await chromium.launch({ channel: 'chromium' })
+const storyOnly = process.argv.includes('--phase-06')
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
@@ -22,11 +23,12 @@ try {
       window.target = null
     }
   })
-  await page.goto('http://localhost:3000/')
+  await page.goto(storyOnly ? 'http://127.0.0.1:4186/' : 'http://localhost:3000/')
   await page.waitForSelector('[data-live=true] canvas')
   await page.evaluate(() => document.fonts.ready.then(() => true))
   const sections = page.locator('.journey > section')
   for (let i = 2; i < (await sections.count()); i++) {
+    if (storyOnly && i !== 3 && i !== 4) continue
     const id = await sections.nth(i).evaluate((el, index) => {
       window.target = index
       el.scrollIntoView({ behavior: 'instant' })

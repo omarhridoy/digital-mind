@@ -1,9 +1,17 @@
 import type { NextConfig } from 'next'
 
+const reviewDir = process.env.DIGITAL_MIND_STORY_REVIEW_FILE
+  ? process.env.DIGITAL_MIND_STORY_REVIEW_FILE.endsWith('story-gallery.json')
+    ? 'private/next-story-fixture'
+    : 'private/next-story-review'
+  : process.env.DIGITAL_MIND_REVIEW_FILE
+    ? 'private/next-review'
+    : null
+
 const nextConfig: NextConfig = {
-  ...(process.env.NODE_ENV === 'development' && process.env.DIGITAL_MIND_REVIEW_FILE
+  ...(process.env.NODE_ENV === 'development' && reviewDir
     ? {
-        distDir: 'private/next-review',
+        distDir: reviewDir,
         typescript: { tsconfigPath: 'private/tsconfig.review.json' },
       }
     : {}),

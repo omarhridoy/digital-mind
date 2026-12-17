@@ -2,10 +2,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
 import { chronological } from '@/content/career'
+import { getHomeStory } from '@/content/home-story'
+import { isStoryChapter, orderMemories } from '@/content/story'
 import { ProjectCard } from '@/components/project-card'
+import { MemoryGallery } from '@/components/story/memory-gallery'
 import { Experience } from '@/components/living-core/experience'
 import { chapters, type ChapterId } from '@/components/living-core/chapters'
 import './journey.css'
+import './story.css'
 
 function Still({ id }: { id: ChapterId }) {
   const hero = id === 'home'
@@ -32,7 +36,12 @@ function Still({ id }: { id: ChapterId }) {
 }
 
 export default async function HomePage() {
-  const { profile, projects, mind, career } = await getSiteContent()
+  const content = await getSiteContent()
+  const { profile, projects, mind, career } = content
+  const { story, review } = await getHomeStory(content)
+  const bridge = story?.bridge
+  const featured = bridge && projects.find((project) => project.id === bridge.projectId)
+  const memories = story?.memories ? orderMemories(story.memories) : []
   const latest = chronological(career.experience)[0]
   const focus = latest?.statements.flatMap((item) => item.skills) ?? []
   const skillNames = career.skills
@@ -75,22 +84,39 @@ export default async function HomePage() {
         {chapters.slice(1).map(({ id, anchor, label }, i) => {
           const node = mind.nodes.find((item) => item.id === id)!
           const next = chapters[i + 2]
+          const editorial = isStoryChapter(id) ? story?.chapters[id] : undefined
           return (
             <section
               key={id}
-              className={'chapter ' + id}
+              className={'chapter ' + id + (editorial ? ' story-editorial' : '')}
               id={anchor}
               aria-labelledby={id + '-title'}
+              tabIndex={id === 'creations' || isStoryChapter(id) ? -1 : undefined}
             >
               {id !== anchor && <span className="chapter-alias" id={id} />}
               <Still id={id} />
               <div className="page-shell">
                 <div className="chapter-copy">
-                  <p className="eyebrow">
-                    0{i + 2} / 07 <span aria-hidden="true" /> The Digital Mind
-                  </p>
-                  <h2 id={id + '-title'}>{label}</h2>
-                  {id === 'architect' && latest && skillNames.length ? (
+                  {(!editorial || review) && (
+                    <p className="eyebrow">
+                      {editorial ? (
+                        'Private story draft'
+                      ) : (
+                        <>
+                          {`0${i + 2} / 07`} <span aria-hidden="true" /> The Digital Mind
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <h2 id={id + '-title'}>{editorial ? 'The ' + label : label}</h2>
+                  {editorial ? (
+                    <div className="story-prose">
+                      <p className="story-lead">{editorial.lead}</p>
+                      {editorial.paragraphs.map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))}
+                    </div>
+                  ) : id === 'architect' && latest && skillNames.length ? (
                     <p>
                       {latest.title}
                       <br />
@@ -98,6 +124,21 @@ export default async function HomePage() {
                     </p>
                   ) : (
                     <p>{node.description}</p>
+                  )}
+                  {id === 'interruption' && memories.length > 0 && (
+                    <MemoryGallery photos={memories} />
+                  )}
+                  {id === 'reconnection' && bridge && featured && (
+                    <aside
+                      className="story-bridge"
+                      aria-label={'From purpose to ' + featured.title}
+                    >
+                      <p>{bridge.note}</p>
+                      <Link className="text-link" href={'/work/' + featured.slug} prefetch={false}>
+                        Explore {featured.title} <span aria-hidden="true">↗</span>
+                      </Link>
+                      {featured.visibility === 'local-preview' && <span>Concept preview</span>}
+                    </aside>
                   )}
                   {id === 'architect' && (
                     <Link className="text-link career-link" href="/recruiter">
@@ -119,6 +160,11 @@ export default async function HomePage() {
                       <a className="text-link" href={'#' + next.anchor}>
                         {next.label}
                         <span aria-hidden="true">↓</span>
+                      </a>
+                    )}
+                    {(id === 'architect' || id === 'interruption') && (
+                      <a className="text-link story-skip" href="#work">
+                        Skip to work <span aria-hidden="true">↓</span>
                       </a>
                     )}
                     {(!next || id === 'curiosity') && (
