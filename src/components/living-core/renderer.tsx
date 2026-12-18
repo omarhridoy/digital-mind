@@ -60,6 +60,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
       pixelScale: { value: 1 },
       chapter: { value: 0 },
       motion: { value: 1 },
+      glow: { value: 0.92 },
       source: { value: knots },
       terraces: { value: terraces },
       shoots: { value: shoots },
@@ -92,6 +93,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     a.clockTime.value = b.clockTime.value = t
     a.chapter.value = b.chapter.value = position
     a.motion.value = b.motion.value = motion
+    a.glow.value = b.glow.value = blend(from.glow, to.glow, progress)
     a.signal.value = b.signal.value = signal
     a.pixelScale.value = b.pixelScale.value = scale
     core.rotation.x += ((-y * 0.09 + Math.sin(t * 0.29) * 0.05) * motion - core.rotation.x) * ease

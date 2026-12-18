@@ -5,6 +5,7 @@ export const vertex = `
   uniform float signal;
   uniform float chapter;
   uniform float motion;
+  uniform float glow;
   uniform vec3 source[16];
   uniform vec3 terraces[16];
   uniform vec3 shoots[16];
@@ -100,6 +101,11 @@ export const vertex = `
     // structure fall into darkness like fog.
     intensity *= smoothstep(.12,.85,-eye.z);
     intensity *= exp(-max(0.,-eye.z-4.2)*.10);
+    // Soft-cap the brightest knots so big nodes glow instead of blowing
+    // out (PROJECT.md: fine luminous connections, negative space), then
+    // apply the chapter's overall visual intensity preset.
+    intensity = intensity / (1. + intensity * .8);
+    intensity *= glow;
   }
 `
 

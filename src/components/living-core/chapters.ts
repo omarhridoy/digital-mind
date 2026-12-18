@@ -11,6 +11,7 @@ export const chapters = [
     motion: 1,
     cam: [0, 0.15, 4.7],
     look: [0, 0, 0],
+    glow: 0.92,
   },
   {
     id: 'curiosity',
@@ -24,6 +25,7 @@ export const chapters = [
     motion: 1,
     cam: [1.15, 0.85, 1.55],
     look: [0.43, 0.46, 0.36],
+    glow: 0.95,
   },
   {
     id: 'architect',
@@ -37,6 +39,7 @@ export const chapters = [
     motion: 0.42,
     cam: [-3.4, 1.6, 4.2],
     look: [0, 0, 0],
+    glow: 0.88,
   },
   {
     id: 'interruption',
@@ -50,6 +53,7 @@ export const chapters = [
     motion: 0.065,
     cam: [0, 0.4, 6.8],
     look: [0, 0, 0],
+    glow: 0.45,
   },
   {
     id: 'reconnection',
@@ -63,6 +67,7 @@ export const chapters = [
     motion: 0.48,
     cam: [2.6, -0.6, 4.4],
     look: [0.1, 0.1, 0],
+    glow: 0.85,
   },
   {
     id: 'creations',
@@ -76,6 +81,7 @@ export const chapters = [
     motion: 0.6,
     cam: [0, 2.2, 5.2],
     look: [0, -0.1, 0],
+    glow: 0.9,
   },
   {
     id: 'becoming',
@@ -89,6 +95,7 @@ export const chapters = [
     motion: 0.74,
     cam: [0, 0.3, 7.4],
     look: [0, 0, 0],
+    glow: 0.95,
   },
 ] as const
 export type ChapterId = (typeof chapters)[number]['id']
