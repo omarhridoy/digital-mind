@@ -83,6 +83,8 @@ export function Experience() {
     observer.observe(host)
     function scroll() {
       const position = chapterAt(window.scrollY, offsets)
+      const focusT = Math.min(1, Math.max(0, (position - 4.55) / 1.15))
+      host.dataset.creation = String(Math.min(2, Math.floor(focusT * 3)))
       input.current.progress = position
       const active = Math.round(position)
       if (active !== current) {

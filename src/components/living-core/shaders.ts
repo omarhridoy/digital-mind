@@ -6,6 +6,7 @@ export const vertex = `
   uniform float chapter;
   uniform float motion;
   uniform float glow;
+  uniform vec2 focus;
   uniform vec3 source[16];
   uniform vec3 terraces[16];
   uniform vec3 shoots[16];
@@ -106,6 +107,12 @@ export const vertex = `
     // apply the chapter's overall visual intensity preset.
     intensity = intensity / (1. + intensity * .8);
     intensity *= glow;
+    // Creations: focus outgoing branches one at a time (PROJECT.md preset).
+    // Families separate vertically in the shoots form; dim the others.
+    if (focus.y > 0.) {
+      float band = exp(-pow((p.y - focus.x) * 1.9, 2.));
+      intensity *= mix(1., .28 + .72 * band, focus.y);
+    }
   }
 `
 

@@ -203,6 +203,14 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   text-shadow: none;
   text-decoration: none;
 }
+/* Focused Creations branch link mirrors the 3D focus (visual only;
+   all three links stay fully usable and announced the same). */
+.journey:has(.scene-rail[data-creation='0']) .creation-branches li:nth-child(1) a,
+.journey:has(.scene-rail[data-creation='1']) .creation-branches li:nth-child(2) a,
+.journey:has(.scene-rail[data-creation='2']) .creation-branches li:nth-child(3) a {
+  background: #1a2636;
+  border-color: currentColor;
+}
 .creation-branches a:hover {
   background: #1a2636;
 }
