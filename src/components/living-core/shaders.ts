@@ -6,6 +6,7 @@ export const vertex = `
   uniform float chapter;
   uniform float motion;
   uniform float glow;
+  uniform float intro;
   uniform vec2 focus;
   uniform vec3 source[16];
   uniform vec3 terraces[16];
@@ -18,6 +19,15 @@ export const vertex = `
   float weight(float index) { return max(0., 1. - abs(chapter - index)); }
   void main() {
     vec3 p = position;
+    // Opening assembly: particles start scattered in the dark and connect
+    // into the Living Core as intro runs 0 to 1 (vision Ch.00).
+    if (intro < 1.) {
+      float seed = fract(sin(dot(position.xy, vec2(12.9898,78.233))) * 43758.5453);
+      vec3 scatter = normalize(position + vec3(seed - .5, fract(seed * 7.) - .5, fract(seed * 13.) - .5));
+      float local = clamp(intro * 1.35 - seed * .35, 0., 1.);
+      float form = local * local * (3. - 2. * local);
+      p = mix(position + scatter * (1.6 + seed * 1.8), position, form);
+    }
     float order = weight(2.);
     float quiet = weight(3.);
     float reconnect = weight(4.);

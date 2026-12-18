@@ -61,6 +61,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
       chapter: { value: 0 },
       motion: { value: 1 },
       glow: { value: 0.92 },
+      intro: { value: 0 },
       focus: { value: [0, 0] },
       source: { value: knots },
       terraces: { value: terraces },
@@ -95,6 +96,10 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     a.chapter.value = b.chapter.value = position
     a.motion.value = b.motion.value = motion
     a.glow.value = b.glow.value = blend(from.glow, to.glow, progress)
+    // Assembly runs once on load; any scroll past the hero completes it
+    // instantly so the intro is always skippable.
+    const introTarget = raw > 0.02 ? 1 : Math.min(1, a.intro.value + dt / 2.8)
+    a.intro.value = b.intro.value = introTarget
     // Creations branch focus: three dwell stops (Alongside, Rupo, Territory)
     // as scroll crosses the chapter; strength fades in/out at the edges.
     const focusStops = [0.72, 0, -0.72]
