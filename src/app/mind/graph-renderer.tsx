@@ -232,7 +232,9 @@ function Universe(props: Props) {
     camera.lookAt(target.set(state.x, state.y, state.z))
     camera.updateMatrixWorld()
     for (const [i, node] of graph.nodes.entries()) {
-      const point = points[i]
+      // The graph can grow after mount (filters, populated content), so the
+      // projection cache must grow with it.
+      const point = (points[i] ??= { x: 0, y: 0, z: 0 })
       const v = vector.set(...node.position).project(camera)
       point.x = (v.x * 0.5 + 0.5) * width
       point.y = (0.5 - v.y * 0.5) * height
