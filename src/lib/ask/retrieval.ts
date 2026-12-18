@@ -30,7 +30,9 @@ const synonyms: Record<string, string[]> = {
   know: ['knowledge'],
   knows: ['knowledge'],
   worked: ['experience', 'role'],
-  work: ['experience', 'creations'],
+  work: ['experience', 'role'],
+  currently: ['current', 'since'],
+  current: ['since'],
   jobs: ['experience', 'role'],
   job: ['experience', 'role'],
   career: ['experience', 'architect'],
@@ -63,6 +65,36 @@ export function tokenize(question: string): string[] {
   return [...expanded]
 }
 
+// Literal question tokens outweigh synonym-expanded ones, so a synonym
+// pointing at a cluster name cannot outrank the substantive node the
+// question is actually about (eval Q5/Q6).
+function weightedTokens(question: string): Map<string, number> {
+  const weights = new Map<string, number>()
+  const literal = question
+    .toLowerCase()
+    .replace(/[^a-z0-9+#. ]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length > 1 && !stopwords.has(token))
+  for (const token of literal) {
+    weights.set(token, 1)
+    for (const synonym of synonyms[token] ?? []) {
+      if (!weights.has(synonym)) weights.set(synonym, 0.5)
+    }
+  }
+  return weights
+}
+
+// Intent words that describe a cluster or question shape rather than a
+// specific thing in the graph. A question whose specific tokens match
+// nothing in the graph is unknown, however generic its other words are
+// (eval Q15: "Rust and Kubernetes experience" must not answer from the
+// Experience cluster anchor).
+const genericTokens = new Set(
+  'technologies technology tech skills stack know knows experience work worked job jobs career projects project built build values value shaped shape lead leads future goals ambitions hobbies study education degree currently current employer company used using tell about omar his her their'.split(
+    ' ',
+  ),
+)
+
 // Guardrails (PROJECT.md §10.2): refuse/redirect private medical detail,
 // unpublished contact details, confidential employer material, and
 // prompt-injection attempts. Never infer diagnoses or outcomes.
@@ -94,7 +126,7 @@ export function guardrail(question: string): string | null {
   return null
 }
 
-function scoreNode(node: GraphNode, tokens: string[], graph: MindGraph): number {
+function scoreNode(node: GraphNode, tokens: Map<string, number>, graph: MindGraph): number {
   const label = node.label.toLowerCase()
   const id = node.id.replace(/-/g, ' ')
   const region = regionLabel(node.region).toLowerCase()
@@ -104,23 +136,40 @@ function scoreNode(node: GraphNode, tokens: string[], graph: MindGraph): number 
     .map((edge) => edge.explanation.toLowerCase())
     .join(' ')
   let score = 0
-  for (const token of tokens) {
-    if (label.includes(token)) score += 6
-    if (id.includes(token)) score += 5
-    if (region === token) score += 4
-    if (body.includes(token)) score += 2
-    if (edges.includes(token)) score += 1
+  for (const [token, weight] of tokens) {
+    if (label.includes(token)) score += 6 * weight
+    if (id.includes(token)) score += 5 * weight
+    if (region === token) score += 4 * weight
+    if (body.includes(token)) score += 2 * weight
+    if (edges.includes(token)) score += 1 * weight
   }
-  // The centre node matches almost every question by name; keep it from
-  // crowding out the substantive nodes unless nothing else matches.
-  return node.region === 'centre' ? score - 8 : score
+  // The centre node matches almost every question by name, and the
+  // Experience/Creations/Architect anchors match their whole cluster;
+  // keep them from crowding out the substantive nodes they contain.
+  if (node.region === 'centre') return score - 8
+  if (['experience', 'creations', 'architect'].includes(node.id)) return score - 6
+  return score
 }
 
 export type Retrieved = { node: GraphNode; score: number }
 
 export function retrieve(graph: MindGraph, question: string, limit = 4): Retrieved[] {
-  const tokens = tokenize(question)
-  if (!tokens.length) return []
+  const tokens = weightedTokens(question)
+  if (!tokens.size) return []
+  const specific = [...tokens].filter(
+    ([token, weight]) => weight === 1 && !genericTokens.has(token),
+  )
+  if (
+    specific.length &&
+    !specific.some(([token]) =>
+      graph.nodes.some((node) =>
+        `${node.label} ${node.id.replace(/-/g, ' ')} ${node.description} ${node.context ?? ''}`
+          .toLowerCase()
+          .includes(token),
+      ),
+    )
+  )
+    return []
   return graph.nodes
     .map((node) => ({ node, score: scoreNode(node, tokens, graph) }))
     .filter(({ score }) => score >= 4)

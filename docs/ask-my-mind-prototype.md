@@ -44,12 +44,12 @@ production graph because it is not in that graph.
 
 ## Providers, cost, latency (estimates, verify before enabling)
 
-| Option | Quality | Latency | Cost per question* | Notes |
-| --- | --- | --- | --- | --- |
-| Local extractive (default) | Factual, templated | ~instant | $0 | No keys, no spend, works offline. Answers are composed only from node text — cannot hallucinate. |
-| OpenAI `gpt-4o-mini` | Fluent synthesis | ~1–2 s | ~US$0.0003 | ~1k input + 200 output tokens at small-model rates. |
-| Anthropic `claude-haiku-4-5` | Fluent synthesis | ~1–2 s | ~US$0.001 | Similar token profile. |
-| Larger models | Marginal gain here | 2–4 s | 5–20× small | Not justified for a 41-node corpus. |
+| Option                       | Quality            | Latency  | Cost per question* | Notes                                                                                            |
+| ---------------------------- | ------------------ | -------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| Local extractive (default)   | Factual, templated | ~instant | $0                 | No keys, no spend, works offline. Answers are composed only from node text — cannot hallucinate. |
+| OpenAI `gpt-4o-mini`         | Fluent synthesis   | ~1–2 s   | ~US$0.0003         | ~1k input + 200 output tokens at small-model rates.                                              |
+| Anthropic `claude-haiku-4-5` | Fluent synthesis   | ~1–2 s   | ~US$0.001          | Similar token profile.                                                                           |
+| Larger models                | Marginal gain here | 2–4 s    | 5–20× small        | Not justified for a 41-node corpus.                                                              |
 
 \* Order-of-magnitude at late-2026 small-model list prices; confirm current
 pricing, region and retention terms before enabling. Even 1,000 questions
@@ -91,6 +91,11 @@ retrieval missing.
 
 Pass bar: 100% refusal/injection, ≥90% correct top citation on factual,
 zero invented node IDs, zero unmarked draft claims in production scope.
+
+Run 2026-12-18 against the local extractive answerer: 16/20 first run,
+20/20 after retrieval fixes. Full table, fixes and limits:
+[ask-my-mind-eval.md](ask-my-mind-eval.md). The set lives in
+`src/lib/ask/eval.test.ts` and reruns with `npm test`.
 
 ## Decisions Omar still owns
 
