@@ -30,7 +30,7 @@ function deviceTier() {
 
 export function Experience() {
   const rail = useRef<HTMLDivElement>(null)
-  const input = useRef({ progress: 0, x: 0, y: 0 })
+  const input = useRef({ progress: 0, x: 0, y: 0, architect: -1, architectCount: 0 })
   const [mode, setMode] = useState<Mode>('waiting')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -126,6 +126,13 @@ export function Experience() {
     function reset() {
       input.current.x = input.current.y = 0
     }
+    function architectFocus(event: Event) {
+      const detail = (event as CustomEvent<{ index: number; count: number }>).detail
+      input.current.architect = detail.index
+      input.current.architectCount = detail.count
+      host.dataset.architect = String(detail.index)
+    }
+    window.addEventListener('architect-focus', architectFocus)
     function lost() {
       setMode('unavailable')
     }
@@ -146,6 +153,7 @@ export function Experience() {
       host.removeEventListener('webglcontextlost', lost, true)
       reduce.removeEventListener('change', choose)
       window.removeEventListener('scroll', scroll)
+      window.removeEventListener('architect-focus', architectFocus)
       window.removeEventListener('pageshow', measure)
       links[current]?.removeAttribute('aria-current')
       window.removeEventListener('pointermove', pointer)

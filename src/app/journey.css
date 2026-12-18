@@ -451,3 +451,57 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
     mask-image: radial-gradient(ellipse, black 49%, transparent 74%);
   }
 }
+
+/* Architect career clusters: selectable stages beside the core. */
+.architect-clusters ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+.architect-clusters button {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgb(118 219 255 / 28%);
+  border-radius: 0.75rem;
+  background: rgb(8 11 18 / 55%);
+  color: var(--muted, #a9b5c6);
+  cursor: pointer;
+  font: inherit;
+}
+.architect-clusters button strong {
+  color: var(--text, #f3f5f7);
+  font-size: 0.95rem;
+}
+.architect-clusters button small {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+.architect-clusters button[aria-pressed='true'] {
+  border-color: rgb(118 219 255 / 75%);
+  background: rgb(118 219 255 / 10%);
+  color: var(--text, #f3f5f7);
+}
+.architect-clusters button:focus-visible {
+  outline: 2px solid var(--focus, #a6e6ff);
+  outline-offset: 2px;
+}
+.architect-stage {
+  margin-top: 1rem;
+  max-width: 34rem;
+}
+.architect-stage-period {
+  color: var(--ice, #76dbff);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .architect-clusters button {
+    transition: none;
+  }
+}

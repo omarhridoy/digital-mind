@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
-import { chronological } from '@/content/career'
+import { chronological, month } from '@/content/career'
+import { ArchitectClusters } from '@/components/architect-clusters'
 import { getHomeStory } from '@/content/home-story'
 import { isStoryChapter, orderMemories } from '@/content/story'
 import { ProjectCard } from '@/components/project-card'
@@ -176,6 +177,21 @@ export default async function HomePage() {
                         <span>{featured.caseStudy ? 'Private case study' : 'Concept preview'}</span>
                       )}
                     </aside>
+                  )}
+                  {id === 'architect' && career.experience.length > 0 && (
+                    <ArchitectClusters
+                      stages={[...career.experience]
+                        .sort((a, b) => a.start.localeCompare(b.start))
+                        .map((role) => ({
+                          id: role.id,
+                          title: role.employer ?? role.title,
+                          period:
+                            month(role.start) +
+                            ' – ' +
+                            (role.end === 'unconfirmed' ? 'present' : month(role.end)),
+                          statements: role.statements.map((item) => item.text),
+                        }))}
+                    />
                   )}
                   {id === 'architect' && (
                     <Link className="text-link career-link" href="/recruiter">

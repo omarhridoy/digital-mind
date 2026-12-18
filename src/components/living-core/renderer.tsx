@@ -118,7 +118,15 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const archStrength =
       Math.min(1, Math.max(0, (position - 1.45) / 0.35)) *
       Math.min(1, Math.max(0, (3 - position) / 0.45))
-    const archY = blend(0.8, -0.8, dwell(archT))
+    const archSweepY = blend(0.8, -0.8, dwell(archT))
+    // A visitor-selected career cluster pins the emphasis band to that
+    // stage's terrace level instead of the scroll sweep.
+    const archPick = input.current.architect
+    const archCount = input.current.architectCount
+    const archY =
+      archPick >= 0 && archCount > 1
+        ? blend(0.8, -0.8, archPick / (archCount - 1))
+        : archSweepY
     a.focus.value = b.focus.value =
       archStrength > focusStrength
         ? [archY, archStrength * 0.55]
