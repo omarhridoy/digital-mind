@@ -86,6 +86,11 @@ export function Experience() {
       const focusT = Math.min(1, Math.max(0, (position - 4.55) / 1.15))
       host.dataset.creation = String(Math.min(2, Math.floor(focusT * 3)))
       input.current.progress = position
+      // Copy choreography: each chapter's copy settles as its pose arrives.
+      sections.forEach((section, i) => {
+        const local = Math.max(0, 1 - Math.abs(position - i))
+        section.style.setProperty('--local', local.toFixed(3))
+      })
       const active = Math.round(position)
       if (active !== current) {
         links[current]?.removeAttribute('aria-current')

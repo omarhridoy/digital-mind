@@ -138,6 +138,20 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   width: fit-content;
   max-width: 100%;
 }
+/* Copy choreography: headlines fade and settle with journey progress
+   instead of sitting static. --local is 1 at a chapter's pose, 0 a full
+   chapter away; unset (no JS) means fully visible. Legibility floor
+   keeps copy readable throughout, over the contrast veil. */
+.chapter-copy {
+  opacity: calc(0.35 + 0.65 * var(--local, 1));
+  transform: translateY(calc((1 - var(--local, 1)) * 1.25rem));
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-copy {
+    opacity: 1;
+    transform: none;
+  }
+}
 .chapter-alias {
   position: absolute;
   top: 0;
