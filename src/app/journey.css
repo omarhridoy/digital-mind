@@ -335,11 +335,11 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   }
   .hero {
     align-items: flex-start;
-    padding-block: clamp(1.8rem, 6svh, 4.5rem) 19rem;
+    padding-block: clamp(2.6rem, 8svh, 5rem) 14rem;
   }
   .chapter {
     align-items: flex-end;
-    padding-block: 16rem 4.5rem;
+    padding-block: 10rem 4.5rem;
   }
   .scene-stage .hero-art-wrap {
     transform: translateY(calc(-18rem * var(--approach, 0)));
@@ -366,11 +366,18 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   .role-line {
     font-size: clamp(0.875rem, 4vw, 1rem);
   }
+  /* Full-bleed on mobile too: scene fills the stage, copy floats over
+     a bottom-weighted veil instead of a boxed art panel. */
   .hero-art-wrap {
-    bottom: 3rem;
+    inset: 0;
     width: 100%;
-    height: calc(100% - 21rem);
-    mask-image: linear-gradient(transparent, #000 14% 84%, transparent);
+    height: 100%;
+    mask-image: none;
+  }
+  .scene-stage::after {
+    background:
+      linear-gradient(to top, rgb(8 11 18 / 88%), rgb(8 11 18 / 35%) 45%, transparent 72%),
+      linear-gradient(to bottom, rgb(8 11 18 / 55%), transparent 30%);
   }
   .hero-art {
     object-position: center;

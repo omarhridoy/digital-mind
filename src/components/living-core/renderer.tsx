@@ -86,7 +86,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const t: number = dots.current.uniforms.clockTime.value + dt * motion
     const width = size.width
     const mobile = window.innerWidth <= 760
-    const fit = Math.max(0.91, ((mobile ? 2.96 : 3.08) * size.height) / (width * 2.98))
+    const fit = Math.max(0.91, ((mobile ? 2.35 : 3.08) * size.height) / (width * 2.98))
     const scale = gl.getPixelRatio() * Math.min(1.22, Math.max(0.71, size.height / (680 * fit)))
     const signal = blend(from.signal, to.signal, progress)
     const a = dots.current.uniforms,
