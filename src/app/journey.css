@@ -46,7 +46,6 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
 .scene-rail {
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 .scene-stage {
@@ -57,7 +56,6 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
 .still-frame {
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
 }
 .hero .still-frame .hero-art {
   top: 50%;
@@ -70,16 +68,24 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   transform: scale(1.72);
   transform-origin: 72% 25%;
 }
+/* 09B.2 prototype: the 3D environment is full-bleed; HTML copy floats
+   above it with a soft scrim for readability instead of sitting beside
+   a boxed panel. */
 .hero-art-wrap {
   overflow: hidden;
   position: absolute;
-  right: max(0px, (100% - 106rem) / 2);
-  width: min(64%, 68rem);
+  inset: 0;
+  width: 100%;
   height: 100%;
-  mask-image:
-    linear-gradient(to right, transparent, #0004 19%, black 37%),
-    linear-gradient(transparent, #000 10% 88%, transparent);
-  mask-composite: intersect;
+}
+.scene-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(8 11 18 / 82%), rgb(8 11 18 / 38%) 42%, transparent 68%),
+    linear-gradient(to top, rgb(8 11 18 / 55%), transparent 32%);
 }
 .hero-art,
 .live-core {
@@ -89,9 +95,8 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   height: 100%;
 }
 .hero-art {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  mask-image: radial-gradient(ellipse, black 48%, transparent 74%);
 }
 .chapter:not(.curiosity) .hero-art {
   mask-image: none;

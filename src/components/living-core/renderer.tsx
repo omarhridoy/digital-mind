@@ -17,7 +17,7 @@ type Props = {
 }
 
 const options = { alpha: false, antialias: false, depth: false, stencil: false }
-const lens = { position: [0, 0, 4.35] as [number, number, number], fov: 38, near: 0.1, far: 20 }
+const lens = { position: [0, 0.15, 5.6] as [number, number, number], fov: 52, near: 0.05, far: 30 }
 
 function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   const group = useRef<Group>(null)
@@ -28,6 +28,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   }, [tier, active])
   const dots = useRef<ShaderMaterial>(null)
   const threads = useRef<ShaderMaterial>(null)
+  const lookState = useRef({ x: 0, y: 0, z: 0 })
   const ready = useRef(false)
   const uniforms = useMemo(
     () => ({
@@ -73,13 +74,20 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     core.rotation.y += ((x * 0.14 + Math.sin(t * 0.24) * 0.12) * motion - core.rotation.y) * ease
     core.rotation.z = blend(from.turn, to.turn, progress) + 0.024 * Math.sin(t * 0.37) * motion
 
-    const z = blend(from.depth, to.depth, progress) * fit
-    const visibleWidth = (z * 0.6887 * width) / size.height
-    camera.position.set(
-      blend(from.x, to.x, progress) - (mobile ? 0 : 0.105) * visibleWidth,
-      blend(from.y, to.y, progress),
-      z,
-    )
+    // Cinematic camera: each chapter is a pose (position + look-at target)
+    // and scroll interpolates between poses, so the visitor travels through
+    // one continuous world instead of watching an object morph in place.
+    // Damping keeps hash jumps and fast scrolls gliding rather than snapping.
+    const camEase = 1 - Math.exp(-dt * 2.6)
+    const target = [0, 1, 2].map((axis) => blend(from.cam[axis], to.cam[axis], progress) * fit)
+    const look = [0, 1, 2].map((axis) => blend(from.look[axis], to.look[axis], progress))
+    camera.position.x += (target[0] - camera.position.x) * camEase
+    camera.position.y += (target[1] - camera.position.y) * camEase
+    camera.position.z += (target[2] - camera.position.z) * camEase
+    lookState.current.x += (look[0] - lookState.current.x) * camEase
+    lookState.current.y += (look[1] - lookState.current.y) * camEase
+    lookState.current.z += (look[2] - lookState.current.z) * camEase
+    camera.lookAt(lookState.current.x, lookState.current.y, lookState.current.z)
     try {
       gl.render(scene, camera)
     } catch {

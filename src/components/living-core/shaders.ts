@@ -95,6 +95,11 @@ export const vertex = `
     intensity *= 1.-.27*smoothstep(15.,90.,light.y)*signal;
     intensity *= 1. - .5*smoothstep(1.,2.1,length(p));
     intensity *= 1. - signal * .46 * (1. - depth);
+    // Depth cues for a travelling camera: fade what the lens passes through
+    // so near particles sweep past instead of blowing out, and let distant
+    // structure fall into darkness like fog.
+    intensity *= smoothstep(.12,.85,-eye.z);
+    intensity *= exp(-max(0.,-eye.z-4.2)*.10);
   }
 `
 
