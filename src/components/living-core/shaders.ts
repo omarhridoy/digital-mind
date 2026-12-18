@@ -7,6 +7,7 @@ export const vertex = `
   uniform float motion;
   uniform float glow;
   uniform float intro;
+  uniform vec2 hover;
   uniform vec2 focus;
   uniform vec3 source[16];
   uniform vec3 terraces[16];
@@ -115,6 +116,11 @@ export const vertex = `
     // Soft-cap the brightest knots so big nodes glow instead of blowing
     // out (PROJECT.md: fine luminous connections, negative space), then
     // apply the chapter's overall visual intensity preset.
+    // Hovered chapter node illuminates its connected pathways.
+    if (hover.y > 0. && route.w < 255.) {
+      float linked = step(abs(route.x - hover.x), .5) + step(abs(route.y - hover.x), .5);
+      intensity *= 1. + hover.y * min(linked, 1.) * 1.6;
+    }
     intensity = intensity / (1. + intensity * .8);
     intensity *= glow;
     // Creations: focus outgoing branches one at a time (PROJECT.md preset).

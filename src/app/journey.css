@@ -578,3 +578,27 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
     transition: none;
   }
 }
+
+/* Hover label for clickable chapter nodes, follows the cursor. */
+.node-label {
+  position: fixed;
+  left: var(--node-x, -200px);
+  top: var(--node-y, -200px);
+  transform: translate(16px, -50%);
+  z-index: 40;
+  pointer-events: none;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(118 219 255 / 45%);
+  border-radius: 999px;
+  background: rgb(8 11 18 / 78%);
+  color: #dff4ff;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  backdrop-filter: blur(6px);
+}
+html[data-node-label] .node-label {
+  opacity: 1;
+}

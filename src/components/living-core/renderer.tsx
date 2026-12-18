@@ -40,6 +40,8 @@ const chapterNodes: Array<{ knot: number; anchor: string; label: string }> = [
   { knot: 1, anchor: 'home', label: 'Consciousness' },
 ]
 
+const hoverState = { knot: -1, strength: 0 }
+
 function NodeHotspots() {
   const [hovered, setHovered] = useState<number | null>(null)
   return (
@@ -56,25 +58,84 @@ function NodeHotspots() {
               onPointerOver={(event) => {
                 event.stopPropagation()
                 setHovered(index)
+                hoverState.knot = node.knot
                 document.body.style.cursor = 'pointer'
+                document.documentElement.dataset.nodeLabel = node.label
+                const label = document.querySelector('.node-label')
+                if (label) label.textContent = node.label
+              }}
+              onPointerMove={(event) => {
+                const root = document.documentElement
+                root.style.setProperty('--node-x', `${event.clientX}px`)
+                root.style.setProperty('--node-y', `${event.clientY}px`)
               }}
               onPointerOut={() => {
                 setHovered(null)
+                hoverState.knot = -1
                 document.body.style.cursor = ''
+                delete document.documentElement.dataset.nodeLabel
               }}
             >
               <sphereGeometry args={[0.24, 12, 12]} />
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
-            {hovered === index && (
-              <mesh>
-                <ringGeometry args={[0.13, 0.16, 40]} />
-                <meshBasicMaterial color="#76dbff" transparent opacity={0.85} depthWrite={false} />
-              </mesh>
-            )}
+            <mesh scale={hovered === index ? 1.35 : 1}>
+              <ringGeometry args={[0.07, 0.078, 40]} />
+              <meshBasicMaterial
+                color="#76dbff"
+                transparent
+                opacity={hovered === index ? 0.9 : 0.22}
+                depthWrite={false}
+              />
+            </mesh>
           </group>
         )
       })}
+    </group>
+  )
+}
+
+// Ambient dust shell: faint distant particles give the environment depth
+// to travel through, instead of a sculpture floating in flat black.
+function DustField() {
+  const ref = useRef<Group>(null)
+  const positions = useMemo(() => {
+    const count = 1600
+    const array = new Float32Array(count * 3)
+    let seed = 42
+    const random = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    for (let i = 0; i < count; i++) {
+      const radius = 5 + random() * 8
+      const theta = random() * Math.PI * 2
+      const phi = Math.acos(2 * random() - 1)
+      array[i * 3] = radius * Math.sin(phi) * Math.cos(theta)
+      array[i * 3 + 1] = radius * Math.cos(phi) * 0.6
+      array[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta) - 3
+    }
+    return array
+  }, [])
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.y += delta * 0.008
+  })
+  return (
+    <group ref={ref}>
+      <points frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color="#9fd8ff"
+          size={0.018}
+          transparent
+          opacity={0.32}
+          depthWrite={false}
+          blending={AdditiveBlending}
+          sizeAttenuation
+        />
+      </points>
     </group>
   )
 }
@@ -114,6 +175,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
       motion: { value: 1 },
       glow: { value: 0.92 },
       intro: { value: 0 },
+      hover: { value: [0, 0] },
       focus: { value: [0, 0] },
       source: { value: knots },
       terraces: { value: terraces },
@@ -152,6 +214,9 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     // instantly so the intro is always skippable.
     const introTarget = raw > 0.02 ? 1 : Math.min(1, a.intro.value + dt / 2.8)
     a.intro.value = b.intro.value = introTarget
+    hoverState.strength += ((hoverState.knot >= 0 ? 1 : 0) - hoverState.strength) * (1 - Math.exp(-dt * 7))
+    if (hoverState.knot >= 0) a.hover.value[0] = b.hover.value[0] = hoverState.knot
+    a.hover.value[1] = b.hover.value[1] = hoverState.strength
     // Creations branch focus: three dwell stops (Alongside, Rupo, Territory)
     // as scroll crosses the chapter; strength fades in/out at the edges.
     const focusStops = [0.72, 0, -0.72]
@@ -240,6 +305,8 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     toneMapped: false,
   }
   return (
+    <>
+      <DustField />
     <group ref={group}>
       <NodeHotspots />
       <lineSegments key={tier + '-lines'} frustumCulled={false}>
@@ -259,6 +326,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
         <shaderMaterial ref={dots} {...material} fragmentShader={particle} />
       </points>
     </group>
+    </>
   )
 }
 

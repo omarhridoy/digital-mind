@@ -201,6 +201,7 @@ export function Experience() {
             </div>
           )}
         </div>
+        <div className="node-label" aria-hidden="true" />
         {(animated || mode === 'static') && (
           <button className="motion-switch" type="button" onClick={toggle}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
