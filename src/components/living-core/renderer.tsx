@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AdditiveBlending, Vector2, type Group, type ShaderMaterial } from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -26,6 +26,58 @@ const lens = { position: [0, 0.15, 3.85] as [number, number, number], fov: 52, n
 // dwells at each chapter pose, travels decisively between poses, then
 // settles again on arrival — instead of drifting at scroll speed.
 const dwell = (p: number) => p - (Math.sin(p * Math.PI * 2) / (Math.PI * 2)) * 0.62
+
+// Seven chapter nodes: clicking a glowing knot travels to its section.
+// Invisible hit spheres sit on selected knots inside the rotating group,
+// so they track the sculpture; a soft ring shows the hovered node.
+const chapterNodes: Array<{ knot: number; anchor: string; label: string }> = [
+  { knot: 0, anchor: 'curiosity', label: 'Curiosity' },
+  { knot: 6, anchor: 'experience', label: 'The Architect' },
+  { knot: 3, anchor: 'work', label: 'Creations' },
+  { knot: 8, anchor: 'story', label: 'The Interruption' },
+  { knot: 2, anchor: 'purpose', label: 'The Reconnection' },
+  { knot: 15, anchor: 'contact', label: 'Becoming' },
+  { knot: 1, anchor: 'home', label: 'Consciousness' },
+]
+
+function NodeHotspots() {
+  const [hovered, setHovered] = useState<number | null>(null)
+  return (
+    <group>
+      {chapterNodes.map((node, index) => {
+        const at = knots[node.knot]
+        return (
+          <group key={node.anchor} position={[at.x, at.y, at.z]}>
+            <mesh
+              onClick={(event) => {
+                event.stopPropagation()
+                document.getElementById(node.anchor)?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              onPointerOver={(event) => {
+                event.stopPropagation()
+                setHovered(index)
+                document.body.style.cursor = 'pointer'
+              }}
+              onPointerOut={() => {
+                setHovered(null)
+                document.body.style.cursor = ''
+              }}
+            >
+              <sphereGeometry args={[0.24, 12, 12]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+            {hovered === index && (
+              <mesh>
+                <ringGeometry args={[0.13, 0.16, 40]} />
+                <meshBasicMaterial color="#76dbff" transparent opacity={0.85} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        )
+      })}
+    </group>
+  )
+}
 
 function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   const group = useRef<Group>(null)
@@ -189,6 +241,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   }
   return (
     <group ref={group}>
+      <NodeHotspots />
       <lineSegments key={tier + '-lines'} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[lines.positions, 3]} />

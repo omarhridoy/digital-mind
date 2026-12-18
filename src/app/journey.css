@@ -48,6 +48,11 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   inset: 0;
   pointer-events: none;
 }
+/* Chapter nodes in the scene are clickable; keep touch scrolling native. */
+.scene-rail canvas {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
 .scene-stage {
   position: sticky;
   top: var(--top);
