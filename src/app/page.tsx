@@ -200,18 +200,17 @@ export default async function HomePage() {
                     </Link>
                   )}
                   {id === 'creations' && projects.length > 0 && (
-                    <ul
-                      className={`concept-links${projects.some((project) => project.caseStudy) ? ' creation-branches' : ''}`}
-                      aria-label="Featured projects"
-                    >
+                    <ul className="creator-gallery" aria-label="Featured projects">
                       {projects.map((project) => (
                         <li key={project.id}>
                           <Link href={'/work/' + project.slug} prefetch={false}>
-                            <span>
-                              <strong>{project.title}</strong>
-                              {project.caseStudy && <small>{project.caseStudy.category}</small>}
+                            <span className="creator-theme">{project.theme}</span>
+                            <strong>{project.title}</strong>
+                            <span className="creator-summary">{project.summary}</span>
+                            <span className="creator-concept">
+                              {project.caseStudy ? project.caseStudy.category : project.concept}
+                              <span aria-hidden="true"> ↗</span>
                             </span>
-                            {project.caseStudy && <span aria-hidden="true">↗</span>}
                           </Link>
                         </li>
                       ))}
