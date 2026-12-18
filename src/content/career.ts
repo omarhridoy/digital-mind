@@ -167,6 +167,7 @@ export function validateCareer(c: Career, projects: ProjectContent[], preview: b
       !validMonth.test(role.start) ||
       role.start > today.slice(0, 7) ||
       (!(preview && role.end === 'unconfirmed') &&
+        role.end !== 'present' &&
         (!validMonth.test(role.end) || role.end < role.start || role.end > today.slice(0, 7)))
     )
       throw Error('Invalid employment dates')

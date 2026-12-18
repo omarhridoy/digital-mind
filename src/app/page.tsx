@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
-import { chronological, month } from '@/content/career'
+import { chronological, contactHref, month } from '@/content/career'
 import { ArchitectClusters } from '@/components/architect-clusters'
 import { getHomeStory } from '@/content/home-story'
 import { isStoryChapter, orderMemories } from '@/content/story'
@@ -188,7 +188,7 @@ export default async function HomePage() {
                           period:
                             month(role.start) +
                             ' – ' +
-                            (role.end === 'unconfirmed' ? 'present' : month(role.end)),
+                            (role.end === 'unconfirmed' || role.end === 'present' ? 'present' : month(role.end)),
                           statements: role.statements.map((item) => item.text),
                         }))}
                     />
@@ -234,6 +234,24 @@ export default async function HomePage() {
                         <span aria-hidden="true">↓</span>
                       </a>
                     )}
+                    {!next &&
+                      career.contacts.map((contact) => (
+                        <a
+                          key={contact.kind}
+                          className="text-link"
+                          href={contactHref(contact)}
+                          {...(contact.kind !== 'email'
+                            ? { target: '_blank', rel: 'noreferrer' }
+                            : {})}
+                        >
+                          {contact.kind === 'email'
+                            ? contact.value
+                            : contact.kind === 'linkedin'
+                              ? 'LinkedIn'
+                              : 'GitHub'}{' '}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ))}
                     {!next && (
                       <a className="text-link" href="#home">
                         Back to start <span aria-hidden="true">↑</span>

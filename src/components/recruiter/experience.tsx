@@ -29,6 +29,8 @@ export function ExperienceList({ career }: { career: Career }) {
               <time dateTime={role.start}>{month(role.start)}</time> –{' '}
               {role.end === 'unconfirmed' ? (
                 <span>End date pending</span>
+              ) : role.end === 'present' ? (
+                <span>Present</span>
               ) : (
                 <time dateTime={role.end}>{month(role.end)}</time>
               )}

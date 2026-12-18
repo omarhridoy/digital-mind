@@ -58,7 +58,6 @@ const link = (from: string, to: string, explanation: string, type: MindManifest[
 export const localPreviewMindManifest: MindManifest = {
   nodes: [
     // Experience — roles and education as supplied.
-    concept('role-aptus', 'experience', [-0.9, 0.75, 0.3], 'Aptus Business Solutions', 'Software Developer, South Australia, Nov 2022–present as supplied on the résumé.'),
     concept('role-dxc', 'experience', [0.15, 1.05, -0.2], 'DXC · SA Health', 'System Engineer on a DXC contract for SA Health, Apr–Oct 2022.'),
     concept('role-apcd', 'experience', [1.0, 0.45, 0.25], 'APCD · CBA', 'Technical Business Analyst at APCD for CBA Digital Payment Dashboards, Feb 2021–Apr 2022.'),
     concept('role-hpe', 'experience', [-1.05, -0.55, -0.3], 'Hewlett-Packard Enterprise', 'Desktop Support Engineer, Sydney, Nov 2019–Feb 2021.'),
@@ -91,11 +90,9 @@ export const localPreviewMindManifest: MindManifest = {
     concept('value-empathy', 'values', [-0.85, -0.85, -0.3], 'Empathy', 'Understanding a person before designing for them.'),
     concept('value-connection', 'values', [0.35, -1.1, 0.3], 'Connection', 'People and ideas finding their way to each other.'),
     // Future.
-    concept('future-applied-ai', 'future', [-0.95, 0.45, 0.25], 'Applied AI Engineering', 'The next chapter: building applied AI products as an engineer.'),
     concept('future-products', 'future', [0.95, 0.5, -0.2], 'Purposeful Products', 'Shipping calm, human products that carry the values outward.'),
   ],
   edges: [
-    link('experience', 'role-aptus', 'The current chapter of the professional journey.', 'part_of'),
     link('experience', 'role-dxc', 'A stage of the professional journey.', 'part_of'),
     link('experience', 'role-apcd', 'A stage of the professional journey.', 'part_of'),
     link('experience', 'role-hpe', 'Where the professional journey began.', 'part_of'),
@@ -130,7 +127,6 @@ export const localPreviewMindManifest: MindManifest = {
     link('value-empathy', 'project-alongside', 'Empathy shapes the care companion concept.', 'motivates'),
     link('value-connection', 'project-territory', 'Connection shapes the neighborhood concept.', 'motivates'),
     link('curiosity', 'value-empathy', 'Curiosity about people becomes empathy.', 'motivates'),
-    link('becoming', 'future-applied-ai', 'The next chapter taking shape.', 'part_of'),
     link('becoming', 'future-products', 'Where the work is heading.', 'part_of'),
     link('know-scripting', 'future-applied-ai', 'Python is a bridge into applied AI work.'),
     link('value-purpose', 'future-products', 'Purpose carried into future products.', 'motivates'),

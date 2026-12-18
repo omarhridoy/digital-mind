@@ -52,6 +52,19 @@ export const overview: MindManifest = {
     },
     { id: 'creations', region: 'creations', source: { kind: 'chapter', id: 'creations' } },
     { id: 'becoming', region: 'future', source: { kind: 'chapter', id: 'becoming' } },
+    {
+      id: 'future-applied-ai',
+      region: 'future',
+      offset: [-0.95, 0.45, 0.25],
+      approval: 'owner-approval-2026-12-18',
+      source: {
+        kind: 'concept',
+        label: 'Applied AI Engineering',
+        description:
+          'The next chapter: heading towards applied AI as the next target for roles.',
+        context: 'Next role target',
+      },
+    },
   ],
   edges: [
     {
@@ -109,6 +122,14 @@ export const overview: MindManifest = {
       to: 'becoming',
       type: 'related_to',
       explanation: 'The closing chapter brings the paths from the work back together.',
+    },
+    {
+      id: 'becoming-future-applied-ai',
+      from: 'becoming',
+      to: 'future-applied-ai',
+      type: 'part_of',
+      explanation: 'The next chapter taking shape.',
+      approval: 'owner-approval-2026-12-18',
     },
     {
       id: 'omar-becoming',
@@ -197,7 +218,7 @@ function resolveNode(
       const role = career.experience.find((item) => item.id === source.id)
       if (!role) throw Error('Missing graph role')
       return {
-        label: role.title,
+        label: role.employer ?? role.title,
         description: role.statements[0].text,
         link: {
           label: 'Read professional evidence',

@@ -1,5 +1,4 @@
 import type { SiteContent } from './schema'
-import { emptyCareer } from './career'
 
 export const approvedContent: SiteContent = {
   profile: {
@@ -14,7 +13,48 @@ export const approvedContent: SiteContent = {
     { id: 'recruiter', label: 'Recruiter view', href: '/recruiter' },
   ],
   projects: [],
-  career: emptyCareer(),
+  // Owner-approved 2026-12-18: current employer/title/dates, Applied AI
+  // direction, email and LinkedIn. Everything else résumé-derived stays
+  // in local preview pending approval.
+  career: {
+    experience: [
+      {
+        id: 'aptus',
+        title: 'Software Developer',
+        employer: 'Aptus Business Solutions',
+        start: '2022-11',
+        end: 'present',
+        evidenceId: 'owner-approval-2026-12-18',
+        statements: [
+          {
+            id: 'aptus-current-role',
+            kind: 'responsibility',
+            text: 'Software Developer at Aptus Business Solutions since November 2022.',
+            evidenceId: 'owner-approval-2026-12-18',
+            skills: [],
+          },
+        ],
+      },
+    ],
+    skills: [],
+    evidence: [
+      {
+        id: 'owner-approval-2026-12-18',
+        source: 'owner',
+        status: 'approved',
+        reviewedOn: '2026-12-18',
+      },
+    ],
+    examples: [],
+    contacts: [
+      { kind: 'email', value: 'omarshridoy@gmail.com', evidenceId: 'owner-approval-2026-12-18' },
+      {
+        kind: 'linkedin',
+        value: 'https://www.linkedin.com/in/omar-salauddin-73401b16b/',
+        evidenceId: 'owner-approval-2026-12-18',
+      },
+    ],
+  },
   story: null,
   mind: {
     clusters: [
