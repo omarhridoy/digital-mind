@@ -177,6 +177,14 @@ function resolveNode(
     case 'concept':
       return { label: source.label, description: source.description }
     case 'project': {
+      const draft = content.projects.find((item) => item.id === source.id)
+      if (preview && draft && !draft.caseStudy)
+        return {
+          label: draft.title,
+          description: draft.summary,
+          context: 'Local preview concept',
+          link: { label: 'Open case study', href: '/work/' + draft.slug },
+        }
       const { project, study, href } = projectFor(content, source.id, preview)
       return {
         label: project.title,
@@ -289,13 +297,56 @@ function resolveProof(
   return { label: claimLabels[evidence.state] + ' · case study', href: href + '#architecture' }
 }
 
+// Populate clusters from whatever content exists: career roles and skills,
+// projects and their technologies. Nothing is invented — a cluster only
+// fills when Omar's approved (or local-preview) content provides the data,
+// so the universe grows as approvals land.
+function generatedManifest(content: SiteContent, preview: boolean): MindManifest {
+  const nodes: NodeSpec[] = []
+  const edges: EdgeSpec[] = []
+  const spread = (index: number): Position => {
+    const angle = index * 2.39996
+    const radius = 0.55 + (index % 3) * 0.34
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius * 0.72, ((index % 5) - 2) * 0.22]
+  }
+  const careerApproved =
+    preview || content.career.evidence.every((record) => record.status === 'approved')
+  if (careerApproved) {
+    content.career.experience.forEach((role, index) => {
+      nodes.push({ id: 'role-' + role.id, region: 'experience', offset: spread(index + 1), source: { kind: 'role', id: role.id }, approval: 'content-derived' })
+      edges.push({ id: 'experience-role-' + role.id, from: 'experience', to: 'role-' + role.id, type: 'part_of', explanation: 'A stage of the professional journey.', approval: 'content-derived' })
+    })
+    content.career.skills.forEach((skill, index) => {
+      const statement = [...content.career.experience.flatMap((r) => r.statements), ...content.career.examples].find((item) => item.skills.includes(skill.id))
+      if (!statement) return
+      nodes.push({ id: 'skill-' + skill.id, region: 'knowledge', offset: spread(index + 1), source: { kind: 'skill', id: skill.id }, approval: 'content-derived' })
+      edges.push({ id: 'architect-skill-' + skill.id, from: 'architect', to: 'skill-' + skill.id, type: 'part_of', explanation: 'Part of the engineering toolkit.', approval: 'content-derived' })
+      const role = content.career.experience.find((r) => r.statements.some((item) => item.id === statement.id))
+      if (role)
+        edges.push({ id: 'role-skill-' + role.id + '-' + skill.id, from: 'role-' + role.id, to: 'skill-' + skill.id, type: 'demonstrates', explanation: statement.text, proof: { kind: 'career', statement: statement.id }, approval: 'content-derived' })
+    })
+  }
+  content.projects.forEach((project, index) => {
+    if (!preview && (project.visibility !== 'public' || !project.caseStudy?.graphApprovalId)) return
+    nodes.push({ id: 'project-' + project.id, region: 'creations', offset: spread(index + 1), source: { kind: 'project', id: project.id }, approval: 'content-derived' })
+    edges.push({ id: 'creations-project-' + project.id, from: 'creations', to: 'project-' + project.id, type: 'part_of', explanation: 'One of the creations branching from the network.', approval: 'content-derived' })
+    edges.push({ id: 'reconnection-project-' + project.id, from: 'reconnection', to: 'project-' + project.id, type: 'motivates', explanation: 'Purpose carried outward into this work.', approval: 'content-derived' })
+    project.caseStudy?.technologies.forEach((tech, techIndex) => {
+      nodes.push({ id: 'tech-' + project.id + '-' + tech.id, region: 'knowledge', offset: spread(techIndex + 4), source: { kind: 'technology', project: project.id, id: tech.id }, approval: 'content-derived' })
+      edges.push({ id: 'project-tech-' + project.id + '-' + tech.id, from: 'project-' + project.id, to: 'tech-' + project.id + '-' + tech.id, type: 'uses', explanation: 'Part of the documented technology stack.', proof: { kind: 'project', project: project.id, id: tech.evidenceId }, approval: 'content-derived' })
+    })
+  })
+  return { nodes, edges }
+}
+
 export function buildMindGraph(
   content: SiteContent,
   manifest?: MindManifest,
   preview = false,
 ): MindGraph {
-  const specs = [...overview.nodes, ...(manifest?.nodes ?? [])]
-  const connections = [...overview.edges, ...(manifest?.edges ?? [])]
+  const generated = generatedManifest(content, preview)
+  const specs = [...overview.nodes, ...generated.nodes, ...(manifest?.nodes ?? [])]
+  const connections = [...overview.edges, ...generated.edges, ...(manifest?.edges ?? [])]
   const byId = new Map<string, NodeSpec>()
   const positions = new Set<string>()
   const nodes = specs.map((spec) => {

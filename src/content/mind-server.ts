@@ -10,5 +10,5 @@ export async function getMindGraph(content: SiteContent) {
       throw Error('Invalid graph review manifest')
     return buildMindGraph(content, manifest, true)
   }
-  return buildMindGraph(content)
+  return buildMindGraph(content, undefined, process.env.NODE_ENV === 'development')
 }

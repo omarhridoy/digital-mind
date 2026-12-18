@@ -406,3 +406,69 @@
     padding-inline: 0.53rem;
   }
 }
+
+/* Vision rebuild: Explore My Mind is a place you enter, not a panel.
+   The universe fills the viewport; UI floats over it as glass. */
+.mind-page {
+  width: min(100% - 2rem, 110rem);
+}
+.mind-workspace[data-view='graph'] {
+  position: relative;
+  display: block;
+}
+.mind-workspace[data-view='graph'] .mind-stage {
+  height: calc(100dvh - 13.5rem);
+  min-height: 34rem;
+  border: 0;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 26% 45%, #12283d66, transparent 55%),
+    radial-gradient(ellipse at 72% 72%, #3a281c40, transparent 57%),
+    radial-gradient(ellipse at 58% 14%, #101c2c99, transparent 61%), #05090f;
+}
+.mind-workspace[data-view='graph'] .mind-detail {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: min(22rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  background: rgb(10 16 26 / 72%);
+  backdrop-filter: blur(14px);
+  border-color: rgb(118 219 255 / 22%);
+  z-index: 3;
+}
+.mind-toolbar,
+.mind-filters {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgb(118 219 255 / 16%);
+  border-radius: 0.8rem;
+  background: rgb(10 16 26 / 55%);
+  backdrop-filter: blur(12px);
+}
+.mind-filters {
+  margin-top: 0.6rem;
+}
+@media (max-width: 800px) {
+  .mind-workspace[data-view='graph'] .mind-stage {
+    height: calc(100dvh - 15rem);
+    min-height: 26rem;
+  }
+  .mind-workspace[data-view='graph'] .mind-detail {
+    top: auto;
+    bottom: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-height: 42%;
+  }
+}
+.mind-heading h1 {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+.mind-heading {
+  margin-bottom: 0.6rem;
+}
+.mind-workspace[data-view='graph'] .mind-stage {
+  height: calc(100dvh - 11rem);
+}

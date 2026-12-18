@@ -28,12 +28,10 @@ const nodeFragment = `
     float mark = vKind > .5 && vKind < 1.5 ? p.x + p.y : r;
     float aura = exp(-8. * r * r) * .29 * (1. - smoothstep(.74, 1., r));
     float point = 1. - smoothstep(.13, .24, mark);
-    float halo = (1. - smoothstep(.035, .095, abs(r - .52))) * (vKind > 1.5 ? .62 : .27);
     if (vKind > 1.5) {
       point = 1. - smoothstep(.075, .22, r);
-      halo += (1. - smoothstep(.015, .055, abs(r - .80))) * .32;
     }
-    gl_FragColor = vec4(vTint, clamp(aura + point + halo, 0., 1.));
+    gl_FragColor = vec4(vTint, clamp(aura + point, 0., 1.));
   }
 `
 
