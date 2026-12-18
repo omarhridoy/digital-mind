@@ -26,6 +26,7 @@ export function GraphView({
   selected,
   visible,
   reset,
+  command,
   onReady,
   onSelect,
 }: {
@@ -33,13 +34,13 @@ export function GraphView({
   selected?: string
   visible: string[]
   reset: number
+  command: CameraAction
   onReady: (ready: boolean) => void
   onSelect: (id: string) => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<Mode>('waiting')
   const [active, setActive] = useState(false)
-  const [command, setCommand] = useState<CameraAction>({ key: 0, action: 'reset' })
   const [ready, setReady] = useState(false)
   const animated = mode === 'high' || mode === 'medium' || mode === 'low'
   const live = ready && animated
@@ -97,10 +98,6 @@ export function GraphView({
     return () => onReady(false)
   }, [live, onReady])
 
-  function move(action: CameraAction['action']) {
-    setCommand(({ key }) => ({ key: key + 1, action }))
-  }
-
   function fail() {
     setReady(false)
     setMode('unavailable')
@@ -145,22 +142,7 @@ export function GraphView({
           ))}
         <span className="mind-space-label mind-space-focus" data-point="focus" hidden />
       </div>
-      {live ? (
-        <div className="mind-camera-bar">
-          <p>Drag to orbit. Select a point to follow its connections.</p>
-          <div role="group" aria-label="Graph camera">
-            <button type="button" aria-label="Zoom in" onClick={() => move('closer')}>
-              +
-            </button>
-            <button type="button" aria-label="Zoom out" onClick={() => move('farther')}>
-              −
-            </button>
-            <button type="button" onClick={() => move('reset')}>
-              Reset view
-            </button>
-          </div>
-        </div>
-      ) : (
+      {!live && (
         (mode === 'unavailable' || mode === 'static' || mode === 'reduced') && (
           <p className="mind-graph-status" role="status">
             {mode === 'unavailable'

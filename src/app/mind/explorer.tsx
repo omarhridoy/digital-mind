@@ -16,7 +16,7 @@ import {
   type MindGraph,
   type Region,
 } from '@/content/mind'
-import { GraphView } from './graph-view'
+import { GraphView, type CameraAction } from './graph-view'
 
 type Follow = (event: MouseEvent<HTMLAnchorElement>, focus?: boolean) => void
 
@@ -60,6 +60,9 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
   const pendingFocus = useRef<'node' | 'list' | null>(null)
   const [rendering, setRendering] = useState(false)
   const [reset, setReset] = useState(0)
+  const [command, setCommand] = useState<CameraAction>({ key: 0, action: 'reset' })
+  const moveCamera = (action: CameraAction['action']) =>
+    setCommand(({ key }) => ({ key: key + 1, action }))
   const [canReturn, setCanReturn] = useState(false)
   const available = Object.keys(domains).filter((domain) =>
     graph.nodes.some((node) => node.region === domain),
@@ -106,7 +109,31 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
 
   return (
     <section className="mind-explorer" aria-label="Explore the network">
-      <div className="mind-toolbar">
+      <div className="mind-dock">
+      <nav className="mind-filters" aria-label="Filter by domain">
+        <a
+          href={mindHref({ ...state, domain: undefined })}
+          aria-current={!state.domain ? 'true' : undefined}
+          onClick={(e) => follow(e)}
+        >
+          All domains
+        </a>
+        {available.map((domain) => (
+          <a
+            key={domain}
+            href={mindHref({
+              ...state,
+              domain,
+              node: selected?.region === domain ? state.node : undefined,
+            })}
+            aria-current={state.domain === domain ? 'true' : undefined}
+            onClick={(e) => follow(e)}
+          >
+            <RegionMark region={domain} />
+            {domains[domain].label}
+          </a>
+        ))}
+      </nav>
         <form action="/mind" role="search" className="mind-search" onSubmit={search}>
           <label htmlFor="mind-query">Search the network</label>
           <div>
@@ -115,7 +142,7 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
               id="mind-query"
               name="q"
               type="search"
-              placeholder="Name, domain or idea"
+              placeholder="Search…"
               defaultValue={state.q}
               maxLength={100}
             />
@@ -156,31 +183,19 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
             List View
           </a>
         </nav>
-      </div>
-      <nav className="mind-filters" aria-label="Filter by domain">
-        <a
-          href={mindHref({ ...state, domain: undefined })}
-          aria-current={!state.domain ? 'true' : undefined}
-          onClick={(e) => follow(e)}
-        >
-          All domains
-        </a>
-        {available.map((domain) => (
-          <a
-            key={domain}
-            href={mindHref({
-              ...state,
-              domain,
-              node: selected?.region === domain ? state.node : undefined,
-            })}
-            aria-current={state.domain === domain ? 'true' : undefined}
-            onClick={(e) => follow(e)}
-          >
-            <RegionMark region={domain} />
-            {domains[domain].label}
-          </a>
-        ))}
-      </nav>
+        {!state.view && rendering && (
+          <div className="mind-camera" role="group" aria-label="Graph camera">
+            <button type="button" aria-label="Zoom in" onClick={() => moveCamera('closer')}>
+              +
+            </button>
+            <button type="button" aria-label="Zoom out" onClick={() => moveCamera('farther')}>
+              −
+            </button>
+            <button type="button" onClick={() => moveCamera('reset')}>
+              Reset view
+            </button>
+          </div>
+        )}
       <div className="mind-status">
         <p role="status">
           {state.unavailable ? 'That node is unavailable. ' : ''}
@@ -199,6 +214,10 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
           Reset exploration
         </a>
       </div>
+        {!state.view && rendering && (
+          <p className="mind-dock-hint">Drag to orbit. Select a point to follow its connections.</p>
+        )}
+      </div>
       <div className="mind-workspace" data-view={listHidden ? 'graph' : 'list'}>
         {!state.view && (
           <GraphView
@@ -206,6 +225,7 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
             visible={matches.map(({ id }) => id)}
             selected={selected?.id}
             reset={reset}
+            command={command}
             onReady={setRendering}
             onSelect={(node) => navigate(mindHref({ ...state, node }), 'node')}
           />
