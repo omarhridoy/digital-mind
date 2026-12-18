@@ -106,7 +106,18 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const focusStrength =
       Math.min(1, Math.max(0, (position - 4.45) / 0.35)) *
       Math.min(1, Math.max(0, (6 - position) / 0.45))
-    a.focus.value = b.focus.value = [focusY, focusStrength * 0.85]
+    // Architect: track across grouped components (PROJECT.md preset).
+    // Emphasis sweeps terrace levels top to bottom while the camera
+    // tracks left to right across the structured clusters.
+    const archT = Math.min(1, Math.max(0, (position - 1.5) / 1.2))
+    const archStrength =
+      Math.min(1, Math.max(0, (position - 1.45) / 0.35)) *
+      Math.min(1, Math.max(0, (3 - position) / 0.45))
+    const archY = blend(0.8, -0.8, dwell(archT))
+    a.focus.value = b.focus.value =
+      archStrength > focusStrength
+        ? [archY, archStrength * 0.55]
+        : [focusY, focusStrength * 0.85]
     a.signal.value = b.signal.value = signal
     a.pixelScale.value = b.pixelScale.value = scale
     core.rotation.x += ((-y * 0.09 + Math.sin(t * 0.29) * 0.05) * motion - core.rotation.x) * ease
@@ -121,6 +132,9 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const target = [0, 1, 2].map((axis) => blend(from.cam[axis], to.cam[axis], progress) * fit)
     const look = [0, 1, 2].map((axis) => blend(from.look[axis], to.look[axis], progress))
     look[1] += focusY * focusStrength * 0.55
+    look[0] += blend(-0.75, 0.75, dwell(archT)) * archStrength
+    look[1] += archY * archStrength * 0.35
+    target[0] += blend(-1.1, 2.4, dwell(archT)) * archStrength
     camera.position.x += (target[0] - camera.position.x) * camEase
     camera.position.y += (target[1] - camera.position.y) * camEase
     camera.position.z += (target[2] - camera.position.z) * camEase
