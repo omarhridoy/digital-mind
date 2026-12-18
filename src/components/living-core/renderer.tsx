@@ -1,6 +1,9 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { AdditiveBlending, type Group, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Vector2, type Group, type ShaderMaterial } from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { blend, frameMonitor, tiers, type Input, type Tier } from './settings'
 import { chapters, last } from './chapters'
 import { terraces, shoots, crown } from './forms'
@@ -17,7 +20,12 @@ type Props = {
 }
 
 const options = { alpha: false, antialias: false, depth: false, stencil: false }
-const lens = { position: [0, 0.15, 5.6] as [number, number, number], fov: 52, near: 0.05, far: 30 }
+const lens = { position: [0, 0.15, 4.7] as [number, number, number], fov: 52, near: 0.05, far: 30 }
+
+// Pinned cinematic beats: reshape linear scroll progress so the journey
+// dwells at each chapter pose, travels decisively between poses, then
+// settles again on arrival — instead of drifting at scroll speed.
+const dwell = (p: number) => p - (Math.sin(p * Math.PI * 2) / (Math.PI * 2)) * 0.62
 
 function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   const group = useRef<Group>(null)
@@ -29,6 +37,21 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   const dots = useRef<ShaderMaterial>(null)
   const threads = useRef<ShaderMaterial>(null)
   const lookState = useRef({ x: 0, y: 0, z: 0 })
+  const gl = useThree((state) => state.gl)
+  const scene = useThree((state) => state.scene)
+  const camera = useThree((state) => state.camera)
+  // Bloom is what separates a glowing diagram from a neural universe:
+  // bright knots bleed light into the surrounding darkness. Low tier
+  // skips post-processing entirely to protect weak GPUs.
+  const composer = useMemo(() => {
+    if (tier === 'low') return null
+    const fx = new EffectComposer(gl)
+    fx.addPass(new RenderPass(scene, camera))
+    fx.addPass(new UnrealBloomPass(new Vector2(1280, 720), 0.85, 0.75, 0.12))
+    return fx
+  }, [gl, scene, camera, tier])
+  useEffect(() => () => composer?.dispose(), [composer])
+  const composerSize = useRef('')
   const ready = useRef(false)
   const uniforms = useMemo(
     () => ({
@@ -49,11 +72,12 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   useFrame(({ gl, camera, size, scene }, delta) => {
     const core = group.current
     if (!core || !active || !dots.current || !threads.current) return
-    const { x, y, progress: position } = input.current
-    const index = Math.min(last - 1, Math.floor(position))
+    const { x, y, progress: raw } = input.current
+    const index = Math.min(last - 1, Math.floor(raw))
     const from = chapters[index],
       to = chapters[index + 1],
-      progress = position - index
+      progress = dwell(Math.min(1, Math.max(0, raw - index)))
+    const position = index + progress
     const motion = blend(from.motion, to.motion, progress)
     const dt = Math.min(delta, 0.06)
     const ease = 1 - Math.exp(-dt * 4)
@@ -89,7 +113,17 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     lookState.current.z += (look[2] - lookState.current.z) * camEase
     camera.lookAt(lookState.current.x, lookState.current.y, lookState.current.z)
     try {
-      gl.render(scene, camera)
+      if (composer) {
+        const key = `${size.width}x${size.height}@${gl.getPixelRatio()}`
+        if (composerSize.current !== key) {
+          composerSize.current = key
+          composer.setPixelRatio(gl.getPixelRatio())
+          composer.setSize(size.width, size.height)
+        }
+        composer.render()
+      } else {
+        gl.render(scene, camera)
+      }
     } catch {
       onFail()
       return
