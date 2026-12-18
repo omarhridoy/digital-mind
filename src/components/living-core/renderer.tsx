@@ -79,15 +79,6 @@ function NodeHotspots() {
               <sphereGeometry args={[0.24, 12, 12]} />
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
-            <mesh scale={hovered === index ? 1.35 : 1}>
-              <ringGeometry args={[0.07, 0.078, 40]} />
-              <meshBasicMaterial
-                color="#76dbff"
-                transparent
-                opacity={hovered === index ? 0.9 : 0.22}
-                depthWrite={false}
-              />
-            </mesh>
           </group>
         )
       })}
