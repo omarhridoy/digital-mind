@@ -6,6 +6,7 @@ import { matchingNodes, mindHref, readExploration, relatedNodes } from './mind'
 const node: MindManifest['nodes'][number] = {
   id: 'review-concept',
   region: 'memories',
+  offset: [0.6, 0.4, 0],
   source: {
     kind: 'concept',
     label: 'Synthetic graph fixture',
@@ -52,7 +53,7 @@ describe('Mind graph validation', () => {
     [[{ ...node, region: 'invalid' }], [], /graph node/],
     [[{ ...node, offset: [0, 1, Infinity] }], [], /layout offset/],
     [[node, { ...node, id: 'other' }], [], /Duplicate graph position/],
-    [[{ ...node, source: { kind: 'chapter', id: 'interruption' } }], [], /chapter route/],
+    [[{ ...node, source: { kind: 'chapter', id: 'not-a-chapter' } }], [], /chapter route/],
     [
       [{ ...node, source: { kind: 'concept', label: 'Sample', description: '' } }],
       [],

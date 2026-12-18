@@ -15,7 +15,7 @@ import {
 
 type Source =
   | { kind: 'profile' }
-  | { kind: 'chapter'; id: string }
+  | { kind: 'chapter'; id: string; label?: string }
   | { kind: 'concept'; label: string; description: string }
   | { kind: 'project' | 'role' | 'skill'; id: string }
   | { kind: 'technology'; project: string; id: string }
@@ -31,8 +31,25 @@ export type MindManifest = { nodes: NodeSpec[]; edges: EdgeSpec[] }
 export const overview: MindManifest = {
   nodes: [
     { id: 'omar', region: 'centre', source: { kind: 'profile' } },
-    { id: 'curiosity', region: 'values', source: { kind: 'chapter', id: 'curiosity' } },
+    { id: 'curiosity', region: 'values', offset: [-0.5, 0.35, 0], source: { kind: 'chapter', id: 'curiosity' } },
     { id: 'architect', region: 'knowledge', source: { kind: 'chapter', id: 'architect' } },
+    {
+      id: 'experience',
+      region: 'experience',
+      source: { kind: 'chapter', id: 'architect', label: 'Experience' },
+      offset: [0.4, 0.3, 0],
+    },
+    {
+      id: 'interruption',
+      region: 'memories',
+      source: { kind: 'chapter', id: 'interruption' },
+    },
+    {
+      id: 'reconnection',
+      region: 'values',
+      offset: [0.5, -0.3, 0],
+      source: { kind: 'chapter', id: 'reconnection' },
+    },
     { id: 'creations', region: 'creations', source: { kind: 'chapter', id: 'creations' } },
     { id: 'becoming', region: 'future', source: { kind: 'chapter', id: 'becoming' } },
   ],
@@ -50,6 +67,34 @@ export const overview: MindManifest = {
       to: 'architect',
       type: 'motivates',
       explanation: 'Asking how something works is the starting point for giving an idea structure.',
+    },
+    {
+      id: 'architect-experience',
+      from: 'architect',
+      to: 'experience',
+      type: 'part_of',
+      explanation: 'The Architect chapter is where professional experience takes structure.',
+    },
+    {
+      id: 'experience-interruption',
+      from: 'experience',
+      to: 'interruption',
+      type: 'related_to',
+      explanation: 'The journey quiets after the Architect chapter; the story pauses here.',
+    },
+    {
+      id: 'interruption-reconnection',
+      from: 'interruption',
+      to: 'reconnection',
+      type: 'related_to',
+      explanation: 'Warm paths find their way back into the network after the pause.',
+    },
+    {
+      id: 'reconnection-creations',
+      from: 'reconnection',
+      to: 'creations',
+      type: 'motivates',
+      explanation: 'Reconnection carries purpose outward into the work.',
     },
     {
       id: 'architect-creations',
@@ -79,6 +124,8 @@ const identifier = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 const chapterAnchors: Record<string, string> = {
   curiosity: 'curiosity',
   architect: 'experience',
+  interruption: 'story',
+  reconnection: 'purpose',
   creations: 'work',
   becoming: 'contact',
 }
@@ -122,7 +169,7 @@ function resolveNode(
       if (!node || !Object.hasOwn(chapterAnchors, source.id))
         throw Error('Invalid graph chapter route')
       return {
-        label: node.label,
+        label: source.label ?? node.label,
         description: node.description,
         link: { label: 'Read the chapter', href: '/#' + chapterAnchors[source.id] },
       }

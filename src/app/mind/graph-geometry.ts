@@ -176,10 +176,21 @@ export function styleBuffers(
       from === selected ? [to] : to === selected ? [from] : [],
     ),
   )
+  // Path-following: second-degree neighbours stay half-lit so a visitor
+  // can trace where a connection leads next without losing the focus.
+  const secondHop = new Set(
+    graph.edges.flatMap(({ from, to }) =>
+      related.has(from) && to !== selected
+        ? [to]
+        : related.has(to) && from !== selected
+          ? [from]
+          : [],
+    ),
+  )
   graph.nodes.forEach(({ id, region }, i) => {
     const dim = !visible.has(id)
     const focus = id === selected || id === hover
-    const power = dim ? 0.024 : focus ? 1.4 : !selected || related.has(id) ? 0.9 : 0.22
+    const power = dim ? 0.024 : focus ? 1.4 : !selected || related.has(id) ? 0.9 : secondHop.has(id) ? 0.45 : 0.22
     const ink = buffers.colors[i]
     buffers.tint.setXYZ(i, ink.r * power, ink.g * power, ink.b * power)
     buffers.diameter.setX(i, region === 'centre' ? 69 : focus ? 48 : 32)
@@ -189,7 +200,7 @@ export function styleBuffers(
     const to = graph.nodes[b].id
     const dim = !visible.has(from) || !visible.has(to)
     const focus = from === selected || to === selected
-    const power = dim ? 0.018 : focus ? 0.76 : selected ? 0.065 : 0.3
+    const power = dim ? 0.018 : focus ? 0.76 : selected ? (secondHop.has(from) || secondHop.has(to) ? 0.2 : 0.065) : 0.3
     const color = buffers.colors[focus && from === selected ? b : a]
     for (let j = 0; j < subdivisions * 2; j++) {
       buffers.edgeTint.setXYZ(
