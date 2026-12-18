@@ -23,10 +23,12 @@ class GraphBoundary extends Component<{ children: ReactNode; onFail: () => void 
 export function GraphView({
   graph,
   focus,
+  highlight,
   onSelect,
 }: {
   graph: MindGraph
   focus: Region | 'all'
+  highlight?: ReadonlySet<string>
   onSelect: (id: string) => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -98,6 +100,7 @@ export function GraphView({
               <Renderer
                 graph={graph}
                 focus={focus}
+                highlight={highlight}
                 tier={mode}
                 stage={stage}
                 active={active}

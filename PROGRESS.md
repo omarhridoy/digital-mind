@@ -126,3 +126,10 @@ See PROJECT.md §14. The Phase 07 source review backs the private draft. Omar st
 - Review the complete [private preview](http://127.0.0.1:4189/) and the [production-shaped build](http://127.0.0.1:4199/). The offline package is under `private/phase-09-review/` with a separate ZIP and questionnaire.
 - The verification run passed 64 unit cases, 69 production browser cases and 26 private browser cases. The privacy scan inspected production artifacts and 70 loopback responses. See the report for measurement conditions, browser limits and failed performance targets.
 - Keep Phase 09 unstaged pending review. Phase 10 requires explicit approval, resolution or acceptance of the open quality gates, and separate publication decisions recorded in `private/planning/phase-09-publication-register.md`.
+
+## Ask My Mind prototype (Phase 12 groundwork, local only)
+
+- Omar authorised the prototype 2026-12-18. Panel in the `/mind` scroll journey + `POST /api/ask`; production hides both (404) unless `ASK_MY_MIND_ENABLED=true` after provider/budget/content approval.
+- Default answerer is local extractive retrieval over the mind graph — no keys, no spend. OpenAI/Anthropic providers are env opt-in only, behind the same guardrails, with output validated to known node IDs and local fallback.
+- Cited nodes illuminate in the universe; citations link to node pages; résumé draft nodes are marked pending publication approval and never enter the production graph.
+- Design, provider/cost comparison, guardrails and 20-question eval plan: [docs/ask-my-mind-prototype.md](docs/ask-my-mind-prototype.md).

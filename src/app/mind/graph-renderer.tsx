@@ -10,6 +10,7 @@ import { buildBuffers, pointShaders, styleBuffers } from './graph-geometry'
 type Props = {
   graph: MindGraph
   focus: Region | 'all'
+  highlight?: ReadonlySet<string>
   tier: Tier
   stage: RefObject<HTMLDivElement | null>
   active: boolean
@@ -22,7 +23,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 const origin: Position = [0, 0.09, 0]
 
 function Universe(props: Props) {
-  const { graph, tier, stage, focus, active } = props
+  const { graph, tier, stage, focus, highlight, active } = props
   const { camera, gl, size, invalidate } = useThree()
   const data = useMemo(() => buildBuffers(graph, tier), [graph, tier])
   const projection = useRef({
@@ -84,9 +85,9 @@ function Universe(props: Props) {
   )
 
   useLayoutEffect(() => {
-    styleBuffers(data, graph, focus, hover.current)
+    styleBuffers(data, graph, focus, hover.current, highlight)
     invalidate()
-  }, [data, graph, focus, invalidate])
+  }, [data, graph, focus, highlight, invalidate])
 
   useLayoutEffect(() => {
     // Scroll journey: camera travels to the focused cluster, or back to the
@@ -117,7 +118,7 @@ function Universe(props: Props) {
       if (id === hover.current) return
       hover.current = id
       element.style.cursor = id ? 'pointer' : ''
-      styleBuffers(data, graph, interaction.current.focus, id)
+      styleBuffers(data, graph, interaction.current.focus, id, interaction.current.highlight)
       invalidate()
     }
     function pick(event: PointerEvent) {

@@ -320,3 +320,71 @@ html:has(.mind-journey):has(.preview-ribbon) {
     transition: none;
   }
 }
+
+/* Ask My Mind prototype panel: glass over the universe, like section copy. */
+.mind-ask label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+.mind-ask-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.mind-ask-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(118 219 255 / 35%);
+  border-radius: 0.8rem;
+  background: rgb(8 11 18 / 72%);
+  color: var(--color-text);
+  backdrop-filter: blur(8px);
+}
+.mind-ask-row button,
+.mind-ask-suggestions button {
+  padding: 0.7rem 1.1rem;
+  border: 1px solid rgb(118 219 255 / 45%);
+  border-radius: 999px;
+  background: rgb(118 219 255 / 12%);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.mind-ask-row button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.mind-ask-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mind-ask-suggestions button {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  background: rgb(8 11 18 / 60%);
+}
+.mind-ask-answer {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgb(118 219 255 / 25%);
+  border-radius: 1rem;
+  background: rgb(8 11 18 / 72%);
+  backdrop-filter: blur(8px);
+  white-space: pre-line;
+}
+.mind-ask-sources-label {
+  margin: 0.9rem 0 0.4rem;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mind-ask-error {
+  margin-top: 1rem;
+  color: var(--color-amber, #e8b76b);
+}

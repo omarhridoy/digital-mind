@@ -169,7 +169,9 @@ export function styleBuffers(
   graph: MindGraph,
   focusRegion: Region | 'all' = 'all',
   hover?: string,
+  highlight?: ReadonlySet<string>,
 ) {
+  const lit = highlight && highlight.size ? highlight : undefined
   const selected = hover
   const related = new Set(
     graph.edges.flatMap(({ from, to }) =>
@@ -193,10 +195,24 @@ export function styleBuffers(
   graph.nodes.forEach(({ id, region }, i) => {
     const dim = focusRegion !== 'all' && region !== focusRegion && region !== 'centre' && id !== hover
     const focus = id === selected || id === hover
-    const power = dim ? 0.024 : focus ? 1.35 : hoverRelated.has(id) ? 1.05 : !selected || related.has(id) ? 0.85 : secondHop.has(id) ? 0.42 : 0.2
+    const power = lit
+      ? lit.has(id)
+        ? 1.4
+        : 0.14
+      : dim
+        ? 0.024
+        : focus
+          ? 1.35
+          : hoverRelated.has(id)
+            ? 1.05
+            : !selected || related.has(id)
+              ? 0.85
+              : secondHop.has(id)
+                ? 0.42
+                : 0.2
     const ink = buffers.colors[i]
     buffers.tint.setXYZ(i, ink.r * power, ink.g * power, ink.b * power)
-    buffers.diameter.setX(i, region === 'centre' ? 69 : focus ? 48 : 32)
+    buffers.diameter.setX(i, region === 'centre' ? 69 : focus || lit?.has(id) ? 48 : 32)
   })
   buffers.links.forEach(([a, b], i) => {
     const from = graph.nodes[a].id
@@ -209,7 +225,23 @@ export function styleBuffers(
       to !== hover
     const focus = from === selected || to === selected
     const hoverFocus = from === hover || to === hover
-    const power = dim ? 0.018 : focus ? 0.72 : hoverFocus ? 0.62 : selected ? (secondHop.has(from) || secondHop.has(to) ? 0.18 : 0.06) : 0.27
+    const power = lit
+      ? lit.has(from) && lit.has(to)
+        ? 0.85
+        : lit.has(from) || lit.has(to)
+          ? 0.4
+          : 0.04
+      : dim
+        ? 0.018
+        : focus
+          ? 0.72
+          : hoverFocus
+            ? 0.62
+            : selected
+              ? secondHop.has(from) || secondHop.has(to)
+                ? 0.18
+                : 0.06
+              : 0.27
     const color = buffers.colors[focus && from === selected ? b : a]
     for (let j = 0; j < subdivisions * 2; j++) {
       buffers.edgeTint.setXYZ(

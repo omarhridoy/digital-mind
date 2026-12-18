@@ -13,6 +13,7 @@ import {
   type Region,
 } from '@/content/mind'
 import { GraphView } from './graph-view'
+import { AskPanel } from './ask-panel'
 
 // Scroll journey through the six clusters (Omar's chosen design, 2026-12-18):
 // one persistent universe, camera travels cluster to cluster as sections
@@ -32,10 +33,11 @@ const framing: Record<Domain, string> = {
 
 type Stop = { id: string; label: string; region: Region | 'all' }
 
-export function MindJourney({ graph }: { graph: MindGraph }) {
+export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; askEnabled?: boolean }) {
   const router = useRouter()
   const [focus, setFocus] = useState<Region | 'all'>('all')
   const [activeStop, setActiveStop] = useState('mind-opening')
+  const [highlight, setHighlight] = useState<ReadonlySet<string>>(new Set())
   const root = useRef<HTMLDivElement>(null)
   const stops: Stop[] = [
     { id: 'mind-opening', label: 'The whole mind', region: 'all' },
@@ -44,6 +46,7 @@ export function MindJourney({ graph }: { graph: MindGraph }) {
       label: domains[domain].label,
       region: domain as Region,
     })),
+    ...(askEnabled ? [{ id: 'mind-ask', label: 'Ask My Mind', region: 'all' as const }] : []),
     { id: 'mind-index', label: 'Every node', region: 'all' },
   ]
 
@@ -57,6 +60,7 @@ export function MindJourney({ graph }: { graph: MindGraph }) {
             const region = entry.target.getAttribute('data-region')
             setFocus(region === 'all' ? 'all' : (region as Region))
             setActiveStop(entry.target.id)
+            if (entry.target.id !== 'mind-ask') setHighlight(new Set())
           }
         }
       },
@@ -84,6 +88,7 @@ export function MindJourney({ graph }: { graph: MindGraph }) {
           <GraphView
             graph={graph}
             focus={focus}
+            highlight={highlight}
             onSelect={(id) => router.push(`/mind/${id}`)}
           />
         </div>
@@ -145,6 +150,15 @@ export function MindJourney({ graph }: { graph: MindGraph }) {
           </section>
         )
       })}
+      {askEnabled && (
+        <section className="mind-stop" id="mind-ask" data-region="all" aria-labelledby="mind-ask-title">
+          <div className="mind-copy">
+            <p className="eyebrow">Ask My Mind</p>
+            <h2 id="mind-ask-title">Ask the network.</h2>
+            <AskPanel onIlluminate={(ids) => setHighlight(new Set(ids))} />
+          </div>
+        </section>
+      )}
       <section className="mind-stop mind-index" id="mind-index" data-region="all" aria-labelledby="mind-index-title">
         <div className="mind-copy mind-index-copy">
           <p className="eyebrow">The Whole Network</p>
