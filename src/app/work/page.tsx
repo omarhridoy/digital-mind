@@ -1,12 +1,9 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
 import { ProjectCard } from '@/components/project-card'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  title: 'Work',
-  description: 'Selected product and engineering work.',
-}
+export const metadata = pageMetadata('/work', 'Work', 'Selected product and engineering work.')
 
 export default async function WorkPage() {
   const { projects } = await getSiteContent()
@@ -34,9 +31,7 @@ export default async function WorkPage() {
         </div>
       ) : (
         <div className="empty-panel">
-          <p className="eyebrow">Publication review</p>
           <h2>Project details are held for review.</h2>
-          <p>There are no project claims or case studies in this production build.</p>
           <Link className="text-link" href="/recruiter">
             Open recruiter view <span aria-hidden="true">↗</span>
           </Link>

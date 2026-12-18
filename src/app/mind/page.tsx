@@ -1,13 +1,14 @@
-import type { Metadata } from 'next'
 import { getSiteContent } from '@/content'
 import { getMindGraph } from '@/content/mind-server'
 import { MindExplorer } from './explorer'
+import { pageMetadata } from '@/lib/page-metadata'
 import './mind.css'
 
-export const metadata: Metadata = {
-  title: 'Explore My Mind',
-  description: 'Explore the connections across The Digital Mind.',
-}
+export const metadata = pageMetadata(
+  '/mind',
+  'Explore My Mind',
+  'Explore the connections across The Digital Mind.',
+)
 
 export default async function MindPage({
   searchParams,

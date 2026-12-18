@@ -1,10 +1,10 @@
 # Phase 08 — Explore My Mind
 
-18 December 2026 · `phase-08-explore-my-mind` · Private owner review
+18 December 2026 · `phase-08-explore-my-mind` · Owner approved
 
 ## Checkpoint and review
 
-Omar approved the Phase 07 implementation, visual direction and user experience. Git showed 19 modified and 11 new files on `phase-07-creations-case-studies` at `b347e50`. The local checkpoint rerun passed 39 Vitest cases, lint, type checking, formatting and the staged diff check. The allowlisted checkpoint `ff1d0ab` excludes ignored drafts, review captures, archives, credentials and source applications. Phase 08 remains unstaged and uncommitted.
+Omar approved the Phase 08 implementation, visual direction, functionality and user experience on 18 December 2026. He authorised local checkpoint `fd58c4a` and Phase 09. The checkpoint contains 33 allowlisted files. The rerun passed 59 unit tests, 62 production browser cases and 26 private browser cases, with 14 and four expected skips respectively. Lint, type checking, format, build, staged diff validation and the 304-artifact privacy scan also passed. Graph nodes, relationships, professional claims, memories, medical information and assets require separate publication approval.
 
 - [Homepage](http://127.0.0.1:4189/) · [Mind overview](http://127.0.0.1:4189/mind) · [Consciousness](http://127.0.0.1:4189/mind?node=omar) · [List View](http://127.0.0.1:4189/mind?view=list).
 - [Alongside and its connections](http://127.0.0.1:4189/mind?node=alongside) · [Purpose](http://127.0.0.1:4189/mind?node=purpose) · [Empathy](http://127.0.0.1:4189/mind?node=empathy) · [Case study](http://127.0.0.1:4189/work/alongside).
@@ -82,4 +82,4 @@ and field interaction measurements remain open.
 
 The current production projection carries only existing overview content. It preserves `noindex, nofollow`. The source claims, graph-specific wording and discovery permission are open for review. Verify exact individual attribution, project release status, professional claims and dates, authentic assets, branding, future aspiration wording and public links before clearing corresponding material. Private captures and draft files stay under the ignored `private/` directory.
 
-Device and touch checks used Chromium emulation. Physical devices, Safari and Firefox, human screen-reader verification, field performance and the separate publication decisions remain open. The owner can review density, labels, camera feel, detail placement, accessible exploration and candidates for publishing through the questionnaire. Phase 09 remains gated.
+Device and touch checks used Chromium emulation. Physical devices, Safari and Firefox, human screen-reader verification, field performance and the separate publication decisions remained open at Phase 08 closeout.

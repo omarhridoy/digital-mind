@@ -2,9 +2,9 @@
 
 Last updated: 18 December 2026
 
-**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06?08 implementation and UX approved.**
+**Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06–08 implementation and UX approved.**
 
-Commit `3d65bf2` contains Phases 00–04. The authorised local checkpoints are `09bf16d` for Phase 05, `b347e50` for Phase 06 and `ff1d0ab` for Phase 07. Phase 08 has a local checkpoint on `phase-08-explore-my-mind`. Review captures remain on disk outside Git.
+Commit `3d65bf2` contains Phases 00–04. The authorised local checkpoints are `09bf16d` for Phase 05, `b347e50` for Phase 06, `ff1d0ab` for Phase 07 and `fd58c4a` for Phase 08. Phase 09 is on `phase-09-launch-hardening`. Review captures remain on disk outside Git.
 
 The Phase 00 foundation was assembled on branch `phase-00-discovery` and approved by Omar. Its
 files are preserved in the checkpoint on `phase-04-cinematic-chapters`. The Phase 00 app foundation,
@@ -29,7 +29,7 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md), private text-only preview, optional gallery with synthetic fixture coverage. Publication decisions, images and human verification remain open. |
 | 07 Case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, attribution, authentic assets and publication remain open. |
 | 08 Mind graph | Implementation, visuals and UX approved by Omar | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Exact claims and relationship discovery await publication decisions. |
-| 09 Hardening | Not started | No tests or benchmarks yet. |
+| 09 Hardening | Private candidate for owner review | [Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md) and [defect register](docs/phase-reports/phase-09-qa-register.md). Simulated homepage LCP, physical device and accessibility sign-off remain open. |
 | 10 Release | Not started | Host/domain/publication approval pending. |
 | 11 Playground | Deferred | Territory first after stable baseline. |
 | 12 AI | Deferred | Provider, privacy, cost and evaluation approval needed. |
@@ -120,3 +120,9 @@ For each completed work session, create `docs/phase-reports/phase-NN-name.md`:
 ## Outstanding owner material
 
 See PROJECT.md §14. The Phase 07 source review backs the private draft. Omar still needs to confirm current project distribution and status, individual contributions, professional dates, demos, approved screenshots, story copy, photo selection and contact links.
+
+## Phase 09 owner review
+
+- Review the complete [private preview](http://127.0.0.1:4189/) and the [production-shaped build](http://127.0.0.1:4199/). The offline package is under `private/phase-09-review/` with a separate ZIP and questionnaire.
+- The verification run passed 64 unit cases, 69 production browser cases and 26 private browser cases. The privacy scan inspected production artifacts and 70 loopback responses. See the report for measurement conditions, browser limits and failed performance targets.
+- Keep Phase 09 unstaged pending review. Phase 10 requires explicit approval, resolution or acceptance of the open quality gates, and separate publication decisions recorded in `private/planning/phase-09-publication-register.md`.

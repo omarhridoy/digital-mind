@@ -59,9 +59,7 @@ test('work has an honest empty public state when no project is approved', async 
   await expect(
     page.getByRole('heading', { name: 'Project details are held for review.' }),
   ).toBeVisible()
-  await expect(
-    page.getByText('There are no project claims or case studies in this production build.'),
-  ).toBeVisible()
+  await expect(page.locator('main .project-card')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Open recruiter view/ })).toHaveAttribute(
     'href',
     '/recruiter',

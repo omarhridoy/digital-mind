@@ -1,6 +1,8 @@
 import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 
+const port = process.env.DIGITAL_MIND_E2E_PORT ?? '4173'
+
 // Keep only counters and weak keys. Holding elements in the test driver skews heap readings.
 function instrument() {
   const audit = (window.audit = { created: 0, lost: 0, draws: 0, frames: 0, resources: {} })
@@ -97,7 +99,7 @@ async function run(browser, action, cycles) {
   })
   const session = await page.context().newCDPSession(page)
   await page.addInitScript(instrument)
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto(`http://127.0.0.1:${port}/`)
   const samples = []
   for (let i = 0; i <= cycles; i += 40) {
     await page.evaluate(exercise, { count: i ? 40 : 0, action })

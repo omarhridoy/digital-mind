@@ -56,6 +56,7 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
   const links = relatedNodes(graph, selected?.id)
   const panel = useRef<HTMLHeadingElement>(null)
   const list = useRef<HTMLHeadingElement>(null)
+  const query = useRef<HTMLInputElement>(null)
   const pendingFocus = useRef<'node' | 'list' | null>(null)
   const [rendering, setRendering] = useState(false)
   const [reset, setReset] = useState(0)
@@ -63,6 +64,10 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
   const available = Object.keys(domains).filter((domain) =>
     graph.nodes.some((node) => node.region === domain),
   ) as (keyof typeof domains)[]
+
+  useEffect(() => {
+    if (query.current) query.current.value = state.q ?? ''
+  }, [state.q])
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -106,7 +111,7 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
           <label htmlFor="mind-query">Search the network</label>
           <div>
             <input
-              key={state.q ?? ''}
+              ref={query}
               id="mind-query"
               name="q"
               type="search"
@@ -118,7 +123,13 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
             {state.view && <input type="hidden" name="view" value={state.view} />}
             <button type="submit">Search</button>
             {state.q && (
-              <a href={mindHref({ ...state, q: undefined })} onClick={(e) => follow(e)}>
+              <a
+                href={mindHref({ ...state, q: undefined })}
+                onClick={(event) => {
+                  follow(event)
+                  if (event.defaultPrevented) query.current?.focus()
+                }}
+              >
                 Clear
               </a>
             )}
@@ -277,7 +288,7 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
                     ← Previous view
                   </button>
                 )}
-                <a href={mindHref({ ...state, node: undefined })} onClick={(e) => follow(e)}>
+                <a href={mindHref({ ...state, node: undefined })} onClick={(e) => follow(e, true)}>
                   Clear selection
                 </a>
               </div>

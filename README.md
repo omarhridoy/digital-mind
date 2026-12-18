@@ -1,7 +1,7 @@
 # The Digital Mind
 
 The Digital Mind is Omar Salauddin's private portfolio project. Omar has approved Phases 00–04,
-including the seven-chapter Living Core, the Phase 05 visual design and user experience, and the Phases 06–07 implementation and UX.
+including the seven-chapter Living Core, the Phase 05 visual design and user experience, and the Phases 06–08 implementation and UX.
 The preview remains private.
 
 ## Local development on Windows
@@ -80,6 +80,18 @@ and `private/planning/mind-review.json`. Open [Explore My Mind](http://127.0.0.1
 The server binds to loopback and writes to an ignored directory. The standard development and
 production routes use the abstract overview. Open `private/phase-08-review/index.html` or extract
 `private/phase-08-review.zip` and open its index. Keep the preview and artifacts on the owner's machine.
+
+### Phase 09 release candidate
+
+For the private candidate, run `node scripts/review-projects.mjs --mind` and open
+[the loopback preview](http://127.0.0.1:4189/). The production-shaped build uses
+`npm run build` and `npm run start -- --port 4199`. See the
+[Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md) and [verification commands](docs/testing.md#phase-09-release-candidate).
+The ignored review gallery is available at `private/phase-09-review/index.html`.
+
+`DIGITAL_MIND_SITE_ORIGIN` is optional. Local review leaves it unset. A future approved HTTPS
+origin supplies canonical and sharing URLs. The robots metadata, response header and crawler
+policy maintain the release hold independently of that setting.
 
 ## Toolchain
 

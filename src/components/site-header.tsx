@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { NavigationItem } from '@/content/schema'
 import { ChapterMenu } from './living-core/chapter-menu'
+import { NavigationMenu } from './navigation-menu'
 
 export function SiteHeader({
   navigation,
@@ -24,27 +25,22 @@ export function SiteHeader({
             <Link
               className={item.href === '/recruiter' ? 'nav-recruiter' : undefined}
               href={item.href}
-              prefetch={item.href === '/' || item.href === '/mind' ? false : null}
+              prefetch={false}
               key={item.id}
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <details name="site-menu" className="mobile-menu">
-          <summary>Menu</summary>
+        <NavigationMenu className="mobile-menu" label="Menu">
           <nav aria-label="Mobile navigation">
             {navigation.map((item) => (
-              <Link
-                href={item.href}
-                key={item.id}
-                prefetch={item.href === '/' || item.href === '/mind' ? false : null}
-              >
+              <Link href={item.href} key={item.id} prefetch={false}>
                 {item.label}
               </Link>
             ))}
           </nav>
-        </details>
+        </NavigationMenu>
       </div>
       {isLocalPreview ? (
         <p className="preview-ribbon">

@@ -163,6 +163,8 @@ test('a real WebGL context loss restores the poster and preserves navigation', a
   await still(page)
   await page.getByRole('link', { name: 'Enter the mind' }).click()
   await expect(page).toHaveURL(/\/mind$/)
+  await page.goBack()
+  await live(page)
 })
 
 test('missing WebGL is contained inside the visual boundary', async ({ page }) => {

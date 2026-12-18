@@ -145,3 +145,73 @@ Compress-Archive -Path 'private/phase-08-review/*' -DestinationPath 'private/pha
 Expand-Archive -LiteralPath 'private/phase-08-review.zip' -DestinationPath 'private/phase-08-zip-check' -Force
 node scripts/verify-project-gallery.mjs private/phase-08-zip-check/index.html
 ```
+
+## Phase 09 release candidate
+
+Use a fresh production server on port 4199 and the rich review server on port 4189.
+Configure all four existing review input variables before the production build, even though
+production ignores the data. This exercises the isolation boundary.
+
+```powershell
+$env:DIGITAL_MIND_REVIEW_FILE = (Resolve-Path private/planning/career-review.json).Path
+$env:DIGITAL_MIND_STORY_REVIEW_FILE = (Resolve-Path private/planning/story-review.json).Path
+$env:DIGITAL_MIND_PROJECT_REVIEW_FILE = (Resolve-Path private/planning/project-review.json).Path
+$env:DIGITAL_MIND_GRAPH_REVIEW_FILE = (Resolve-Path private/planning/mind-review.json).Path
+npm run check
+npm run format
+npm run build
+npm run start -- --port 4199
+```
+
+Run the private server in a second terminal with `node scripts/review-projects.mjs --mind`.
+In the verification terminal, set the same review variables if overriding the default file paths.
+
+```powershell
+$env:DIGITAL_MIND_E2E_PORT = '4199'
+npm run test:e2e
+node scripts/scan-story-build.mjs --mind --origin=http://127.0.0.1:4199
+node scripts/profile-core.mjs
+node scripts/profile-mind.mjs
+node scripts/audit-lifetime.mjs
+node scripts/audit-handles.mjs
+$env:DIGITAL_MIND_E2E_MIND = '1'
+npm run test:e2e -- tests/e2e/mind.spec.ts tests/e2e/projects.spec.ts
+Remove-Item Env:DIGITAL_MIND_E2E_MIND
+npm audit
+git diff --check
+```
+
+The served scan checks both response type and status before matching private markers. It checks
+rendered documents, Flight payloads, guessed project and graph paths, private manifests, gallery
+paths and the unavailable résumé. The artifact check includes route-cache bodies and assets.
+
+The Windows Chromium suite exercises the production and private runtime contracts. Additional
+automation uses installed Edge, Playwright Firefox and Playwright WebKit. The browser tooling,
+raw Lighthouse reports and screenshot/video capture commands live under ignored `private/`.
+To reproduce the additional checks with the existing local inputs, run:
+
+```powershell
+npx playwright install chromium firefox webkit
+npm install --prefix private/phase-09-tools --no-audit --no-fund lighthouse@13.6.0 axe-core@4.14.1 chrome-launcher
+$env:CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+node private/phase-09-tools/node_modules/lighthouse/cli/index.js http://127.0.0.1:4199/ --quiet '--chrome-flags=--headless=new --no-first-run' --output=json --output-path=private/phase-09-evidence/rc-home-1.json
+node private/phase-09-audit.mjs chromium
+node private/phase-09-audit.mjs chromium --production
+node private/phase-09-audit.mjs edge
+node private/phase-09-audit.mjs firefox
+node private/phase-09-audit.mjs webkit
+node private/phase-09-interactions.mjs
+node private/phase-09-walkthrough.mjs
+```
+
+Keep browser tests and profilers sequential when collecting comparable timings. Chrome emulation,
+Playwright WebKit and Lighthouse do not replace a real phone, Safari or human assistive-technology
+review. The private owner checklist gives concrete steps for those checks.
+
+```powershell
+node private/phase-09-gallery.mjs
+node scripts/verify-project-gallery.mjs private/phase-09-review/index.html
+Compress-Archive -Path 'private/phase-09-review/*' -DestinationPath 'private/phase-09-review.zip' -Force
+Expand-Archive -LiteralPath 'private/phase-09-review.zip' -DestinationPath 'private/phase-09-zip-check' -Force
+node scripts/verify-project-gallery.mjs private/phase-09-zip-check/index.html
+```

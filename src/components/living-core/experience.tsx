@@ -54,7 +54,26 @@ export function Experience() {
       setReady(false)
       setMode(reduce.matches ? 'reduced' : manual.current ? 'static' : deviceTier())
     }
-    const start = requestAnimationFrame(choose)
+    let cancelled = false
+    let paint = 0
+    let idle = 0
+    const poster = document.querySelector<HTMLImageElement>('#home img.hero-art')
+    // Decode the first-view still and give it a paint before importing Three.
+    // A failed image must leave the live renderer and all navigation available.
+    void (poster?.decode() ?? Promise.resolve())
+      .catch(() => {})
+      .then(() => {
+        if (cancelled) return
+        paint = requestAnimationFrame(() => {
+          paint = requestAnimationFrame(() => {
+            if (typeof requestIdleCallback === 'function') {
+              idle = requestIdleCallback(choose, { timeout: 1000 })
+            } else {
+              choose()
+            }
+          })
+        })
+      })
     let visible = false
     const visibility = () => setActive(visible && !document.hidden)
     const observer = new IntersectionObserver(([entry]) => {
@@ -112,7 +131,9 @@ export function Experience() {
     document.addEventListener('visibilitychange', visibility)
     measure()
     return () => {
-      cancelAnimationFrame(start)
+      cancelled = true
+      cancelAnimationFrame(paint)
+      if (idle) cancelIdleCallback(idle)
       observer.disconnect()
       resize.disconnect()
       host.removeEventListener('webglcontextlost', lost, true)

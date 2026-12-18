@@ -6,6 +6,12 @@ html:has(.story-skip:focus) {
   outline: none;
 }
 
+.chapter:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-focus);
+  text-underline-offset: 0.16em;
+}
+
 :is(.architect, .interruption, .story-editorial) .chapter-actions {
   flex-wrap: wrap;
 }

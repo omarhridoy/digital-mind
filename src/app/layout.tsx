@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header'
 import './globals.css'
 import './projects.css'
 import { site } from '@/lib/site'
+import { metadataBase } from '@/lib/page-metadata'
 
 const spaceGrotesk = localFont({
   src: '../../public/fonts/space-grotesk-latin-variable.woff2',
@@ -24,6 +25,7 @@ const inter = localFont({
 })
 
 export const metadata: Metadata = {
+  metadataBase,
   title: {
     default: site.name,
     template: `%s | ${site.name}`,
@@ -33,13 +35,6 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  openGraph: {
-    type: 'website',
-    locale: 'en_AU',
-    siteName: site.name,
-    title: site.name,
-    description: site.description,
-  },
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -47,9 +42,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const isLocalPreview = process.env.NODE_ENV === 'development'
 
   return (
-    <html lang="en-AU" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+    <html
+      lang="en-AU"
+      className={`${spaceGrotesk.variable} ${inter.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
-        <a className="skip-link" href="#main">
+        <a className="skip-link" href="#main" tabIndex={0}>
           Skip to content
         </a>
         <SiteHeader

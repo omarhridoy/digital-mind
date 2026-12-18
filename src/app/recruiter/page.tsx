@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getSiteContent } from '@/content'
 import { contactHref } from '@/content/career'
@@ -8,12 +7,14 @@ import { ExperienceList } from '@/components/recruiter/experience'
 import { Skills } from '@/components/recruiter/skills'
 import { SelectedWork } from '@/components/recruiter/work'
 import { PrintButton } from '@/components/recruiter/print-button'
+import { pageMetadata } from '@/lib/page-metadata'
 import './recruiter.css'
 
-export const metadata: Metadata = {
-  title: 'Recruiter view',
-  description: 'Omar Salauddin’s professional profile and selected work.',
-}
+export const metadata = pageMetadata(
+  '/recruiter',
+  'Recruiter view',
+  'Omar Salauddin’s professional profile and selected work.',
+)
 
 export default async function RecruiterPage() {
   const { profile, career, projects } = await getSiteContent()

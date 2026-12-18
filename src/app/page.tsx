@@ -8,8 +8,15 @@ import { ProjectCard } from '@/components/project-card'
 import { MemoryGallery } from '@/components/story/memory-gallery'
 import { Experience } from '@/components/living-core/experience'
 import { chapters, type ChapterId } from '@/components/living-core/chapters'
+import { pageMetadata } from '@/lib/page-metadata'
 import './journey.css'
 import './story.css'
+
+export const metadata = pageMetadata('/')
+
+const heroSizes = '(max-width: 760px) 100vw, (max-width: 1700px) 64vw, 1088px'
+const heroSources =
+  '/images/living-core-480.webp 480w, /images/living-core-768.webp 768w, /images/living-core-1152.webp 1152w, /images/living-core.webp 1536w'
 
 function Still({ id }: { id: ChapterId }) {
   const hero = id === 'home'
@@ -17,19 +24,35 @@ function Still({ id }: { id: ChapterId }) {
   return (
     <div className={detail ? 'still-frame still-detail' : 'still-frame'} aria-hidden={!hero}>
       <div className="hero-art-wrap">
-        <Image
-          className="hero-art"
-          src={hero || detail ? '/images/living-core.webp' : '/images/' + id + '.webp'}
-          alt={
-            hero
-              ? 'An asymmetric living network of ice-blue filaments and amber pathways against deep blue-black space.'
-              : ''
-          }
-          width={hero || detail ? 1536 : 921}
-          height={hero || detail ? 1024 : 793}
-          sizes="(max-width: 760px) 100vw, 64vw"
-          preload={hero}
-        />
+        {hero || detail ? (
+          // Both poses share one responsive image resource. Cold requests can
+          // serve it directly from static storage.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="hero-art"
+            src="/images/living-core.webp"
+            srcSet={heroSources}
+            sizes={heroSizes}
+            alt={
+              hero
+                ? 'An asymmetric living network of ice-blue filaments and amber pathways against deep blue-black space.'
+                : ''
+            }
+            width={1536}
+            height={1024}
+            fetchPriority={hero ? 'high' : undefined}
+            loading={hero ? 'eager' : 'lazy'}
+          />
+        ) : (
+          <Image
+            className="hero-art"
+            src={'/images/' + id + '.webp'}
+            alt=""
+            width={921}
+            height={793}
+            sizes={heroSizes}
+          />
+        )}
       </div>
     </div>
   )
@@ -51,6 +74,13 @@ export default async function HomePage() {
 
   return (
     <main id="main">
+      <link
+        rel="preload"
+        as="image"
+        imageSrcSet={heroSources}
+        imageSizes={heroSizes}
+        fetchPriority="high"
+      />
       <div className="journey">
         <Experience />
         <section id="home" className="hero" aria-labelledby="hero-title">
@@ -68,7 +98,7 @@ export default async function HomePage() {
               </h1>
               {profile.roleLine ? <p className="role-line">{profile.roleLine}</p> : null}
               <div className="hero-actions">
-                <Link className="button button-primary" href="/work">
+                <Link className="button button-primary" href="/work" prefetch={false}>
                   Explore the work <span aria-hidden="true">↗</span>
                 </Link>
                 <Link className="button button-quiet" href="/mind" prefetch={false}>
@@ -91,7 +121,7 @@ export default async function HomePage() {
               className={'chapter ' + id + (editorial ? ' story-editorial' : '')}
               id={anchor}
               aria-labelledby={id + '-title'}
-              tabIndex={id === 'creations' || isStoryChapter(id) ? -1 : undefined}
+              tabIndex={-1}
             >
               {id !== anchor && <span className="chapter-alias" id={id} />}
               <Still id={id} />

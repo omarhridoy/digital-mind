@@ -5,9 +5,9 @@
 **Narrative:** A journey from curiosity to purpose  
 **Primary headline:** I build with curiosity. I rebuild with purpose.
 
-**Version:** 1.11 — Phase 08 private review, 18 December 2026
+**Version:** 1.13 — Phase 09 private candidate, 18 December 2026
 
-**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06 and 07 implementation and UX approved. Phase 08 in private owner review. No public release approved.
+**Status:** Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06–08 implementation and UX approved. Phase 09 candidate awaiting owner review. No public release approved.
 
 **Development workflow:** Omar + OpenAI Codex VS Code extension, working locally; one bounded phase at a time.  
 **Repository:** New, dedicated portfolio repository; name and deployment domain to be confirmed.
@@ -865,27 +865,32 @@ Optional sequencing: after Phase 02, individual content writing and approved ass
 - [x] Add selected-node/focused-path explanation, relationships and route links. Provide explicit alternate list mode and visible instructions.
 - [x] Test graph content validation, selection/filtering, unknown node IDs, browser back/forward, touch, keyboard, no-WebGL and reduced motion. Profile layout and screen-space picking.
 
-**Private implementation review:** The six-domain model is implemented. The approved-only overview and richer loopback graph have their own publication boundaries. Exact public nodes, relationship wording and allowed evidence remain open. See the [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md).
+**Private implementation approval:** Omar approved the six-domain implementation, visual direction, functionality and user experience on 18 December 2026. Exact public nodes, relationship wording and allowed evidence remain open. See the [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md).
 
 **Done when:** a visitor can select Alongside, see Empathy and the approved story/purpose path, then visit the corresponding case study; skill nodes reveal real evidence; no unpublished content enters the graph; every operation works from the HTML list; performance remains within agreed tier budgets.  
 **Review artifact:** interactive graph demo + keyboard/list walkthrough, node/edge validation and visual screenshots.  
-**Needs decision:** final graph density, cluster layout and which sensitive milestones may be present publicly.
+**Needs decision:** exact public nodes, relationships, professional evidence, personal milestones and assets.
 
 ### Phase 09 — Launch hardening
 
 **Goal:** Ensure the Release 1 baseline is beautiful, fast, robust and safe before adding optional complexity.
 
-- [ ] Review complete site as a coherent experience; improve visual rhythm, typography, CTA visibility, diagram legibility, project cards and responsive states. Remove filler text, fake metrics and unused UI.
+- [x] Review complete site as a coherent experience; improve visual rhythm, typography, CTA visibility, diagram legibility, project cards and responsive states. Remove filler text, fake metrics and unused UI.
 - [ ] Test main routes on target browsers/viewport sizes, manual keyboard navigation, screen readers where available, zoom/reflow, contrast, no-motion and touch. Resolve accessibility and clipping issues.
 - [ ] Measure page load, JS bundles, render performance, GPU memory and repeated navigation; tune particle quality, lazy-load, media formats and font display. Record named test conditions and any limits.
-- [ ] Test 3D context loss, unsupported GPU, slow/failed assets, direct entry, long content, error boundary, reduced motion, JavaScript disabled where feasible.
-- [ ] Verify sitemap, canonical tags, headings, social card, page description, indexability/draft isolation and résumé link.
-- [ ] Review public assets/permissions/metadata; grep build and tracked files for secrets/publicly unapproved content. Verify external links; dependency audit, headers and privacy copy.
+- [x] Test 3D context loss, unsupported GPU, slow/failed assets, direct entry, long content, error boundary, reduced motion, JavaScript disabled where feasible.
+- [x] Verify canonical configuration, headings, social card, page descriptions, the release hold and current 404 behavior for sitemap and résumé.
+- [x] Review public assets/permissions/metadata; grep build and tracked files for secrets/publicly unapproved content. Verify links, dependency audit and headers.
 - [ ] Run CI, production build, all unit and e2e checks; fix regressions. Document actual results and exceptions.
 
 **Done when:** all launch blocking accessibility/performance/security/content defects resolved; no known broken flows; representative browser/device results recorded (including untested hardware); owner accepts only explicit non-blocking exceptions.  
 **Review artifact:** release candidate QA report and desktop/mobile captures, actual measurements not target claims.  
 **Needs decision:** if a visual effect misses the quality budget, choose simplification/static fallback rather than delaying the release for aesthetic complexity.
+
+**Private candidate:** The [Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md) records
+the completed checks and readiness limits. The 2.5-second homepage LCP target, field performance,
+physical devices, human assistive technology and remote CI remain open. Unchecked gates require
+follow-up or owner acceptance before Phase 10.
 
 ### Phase 10 — Deployment and first release
 
@@ -1023,8 +1028,8 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 | 05 Experience/recruiter | Visual design and UX approved, 17 Dec 2026 | [Phase 05 report](docs/phase-reports/phase-05-architect-recruiter.md). Dates, professional claims, résumé, contact and human verification remain open. |
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md). Exact copy, image selection and disclosure permissions pending. |
 | 07 Work/case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, individual attribution, authentic screenshots and publication pending. |
-| 08 Mind graph | Private owner review | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Interaction, exact wording, disclosure and publication remain open for approval. |
-| 09 Hardening | Not started | Benchmarks not yet measured. |
+| 08 Mind graph | Implementation, visuals and UX approved by Omar | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Exact wording, disclosure and publication remain open for approval. |
+| 09 Hardening | Private candidate for owner review | [Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md). Performance and device gates remain open. |
 | 10 Launch | Not started | Host/domain/publication approval pending. |
 | 11 Playground | Deferred | After stable launch; Territory first. |
 | 12 AI | Deferred | Owner approval and grounded evaluation required. |
@@ -1044,6 +1049,8 @@ Update after every completed phase. Keep dated decisions in docs/decisions and p
 - 1.9 (17 Dec 2026) — Omar approved Phase 06 implementation and UX and authorised its local checkpoint and Phase 07. Individual disclosure and publication gates remain open.
 - 1.10 (17 Dec 2026) — Phase 07 case studies and Creations are ready for private review. Public claims and future phases remain gated.
 - 1.11 (18 Dec 2026) — Omar approved the Phase 07 implementation, visuals and user experience. Local checkpoint `ff1d0ab` precedes Phase 08 private review. Individual publication gates remain open.
+- 1.12 (18 Dec 2026) — Omar approved Phase 08 implementation, visuals, functionality and UX. Local checkpoint `fd58c4a` precedes Phase 09. Publication decisions remain open.
+- 1.13 (18 Dec 2026) — Phase 09 prepared the private candidate, with a measured homepage LCP gap and owner verification documented.
 - Future updates: date, author, change summary, impact on scope/acceptance criteria, approval if material change.
 
 ## 16. Paste-ready prompt for Codex in VS Code

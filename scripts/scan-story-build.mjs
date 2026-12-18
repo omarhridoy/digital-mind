@@ -6,19 +6,23 @@ const exists = async (name) =>
     () => true,
     () => false,
   )
-const draft = JSON.parse(await readFile('private/planning/story-review.json', 'utf8'))
-const careerPath = 'private/planning/career-review.json'
+const storyPath = process.env.DIGITAL_MIND_STORY_REVIEW_FILE || 'private/planning/story-review.json'
+const careerPath = process.env.DIGITAL_MIND_REVIEW_FILE || 'private/planning/career-review.json'
+const projectPath =
+  process.env.DIGITAL_MIND_PROJECT_REVIEW_FILE || 'private/planning/project-review.json'
+const graphPath = process.env.DIGITAL_MIND_GRAPH_REVIEW_FILE || 'private/planning/mind-review.json'
+const draft = JSON.parse(await readFile(storyPath, 'utf8'))
 const career = (await exists(careerPath)) ? JSON.parse(await readFile(careerPath, 'utf8')) : null
 const graphMode = process.argv.includes('--mind')
 const projectMode = graphMode || process.argv.includes('--projects')
-const graph = graphMode
-  ? JSON.parse(await readFile('private/planning/mind-review.json', 'utf8'))
-  : null
+const graph = graphMode ? JSON.parse(await readFile(graphPath, 'utf8')) : null
 const graphMarkers = graph
   ? [
       'mind-review.json',
       'phase-08-review.zip',
       'phase-08-owner-review.md',
+      'phase-09-review.zip',
+      'phase-09-owner-review.md',
       ...graph.nodes.flatMap(({ id, source }) => [
         '/mind?node=' + id,
         source.kind === 'concept' ? source.description : undefined,
@@ -26,9 +30,7 @@ const graphMarkers = graph
       ...graph.edges.flatMap(({ id, explanation }) => [`"id":"${id}"`, explanation]),
     ]
   : []
-const projects = projectMode
-  ? JSON.parse(await readFile('private/planning/project-review.json', 'utf8'))
-  : null
+const projects = projectMode ? JSON.parse(await readFile(projectPath, 'utf8')) : null
 const projectMarkers = projects
   ? [
       'project-review.json',
@@ -109,11 +111,33 @@ const normalize = (content) =>
 const markers = needles.map(normalize)
 const hits = []
 let scanned = 0
+function inspectText(file, source, requestedPath = '') {
+  const text = normalize(source)
+  const path = normalize(requestedPath)
+  const matches = markers.flatMap((marker, index) =>
+    text.includes(marker) &&
+    !(
+      (marker.startsWith('/work/') && path === marker) ||
+      (marker.startsWith('/mind?node=') && (path === marker || path.startsWith(marker + '&')))
+    )
+      ? [index + 1]
+      : [],
+  )
+  if (matches.length) hits.push(`${file}: marker IDs ${matches.join(', ')}`)
+}
 async function inspect(file) {
   scanned++
-  const text = normalize(await readFile(file, 'utf8'))
-  const matches = markers.flatMap((marker, index) => (text.includes(marker) ? [index + 1] : []))
-  if (matches.length) hits.push(`${file}: marker IDs ${matches.join(', ')}`)
+  let source = await readFile(file, 'utf8')
+  if (file.endsWith('.meta') && file.split(/[\\/]/).includes('route-cache')) {
+    const meta = JSON.parse(source)
+    // The framework tags cached 404s with the incoming path, which can include
+    // a guessed private slug. Continue scanning every other header and body.
+    if (meta.status === 404 && typeof meta.headers?.['x-next-cache-tags'] === 'string') {
+      delete meta.headers['x-next-cache-tags']
+      source = JSON.stringify(meta)
+    }
+  }
+  inspectText(file, source)
 }
 async function walk(root) {
   for (const entry of await readdir(root, { withFileTypes: true })) {
@@ -136,6 +160,10 @@ const expectedImages = [
   'creations.webp',
   'interruption.webp',
   'living-core.webp',
+  'living-core-480.webp',
+  'living-core-768.webp',
+  'living-core-1152.webp',
+  'living-core-social.jpg',
   'reconnection.webp',
 ]
 const assetRoots = await readdir('public')
@@ -148,10 +176,66 @@ if (
     'Unexpected public asset path. Review new assets and amend the release allowlist only after approval.',
   )
 
+const requestedOrigin = process.argv.find((arg) => arg.startsWith('--origin='))?.slice(9)
+let served = 0
+if (requestedOrigin) {
+  const url = new URL(requestedOrigin)
+  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || url.href !== url.origin + '/') {
+    throw new Error('The served privacy scan requires a local production origin.')
+  }
+  const publicPaths = ['/', '/work', '/recruiter', '/mind', '/mind?view=list']
+  const projectPaths = Object.keys(projects ?? {}).map((slug) => '/work/' + slug)
+  const nodePaths = (graph?.nodes ?? []).map(
+    ({ id }) => '/mind?' + new URLSearchParams({ node: id, view: 'list' }),
+  )
+  for (const [paths, status] of [
+    [[...publicPaths, ...nodePaths], 200],
+    [projectPaths, 404],
+  ]) {
+    for (const path of paths) {
+      for (const rsc of [false, true]) {
+        const target = new URL(path, url)
+        if (rsc) target.searchParams.set('_rsc', '')
+        const response = await fetch(target, {
+          headers: rsc ? { RSC: '1' } : {},
+          redirect: 'manual',
+        })
+        const label = `Response ${++served} (${rsc ? 'RSC' : 'HTML'})`
+        const type = rsc ? 'text/x-component' : 'text/html'
+        // App Router sends its not-found boundary over a successful Flight response.
+        const expectedStatus = rsc && status === 404 ? [200, 404] : [status]
+        if (
+          !expectedStatus.includes(response.status) ||
+          !response.headers.get('content-type')?.includes(type)
+        ) {
+          hits.push(label + ': unexpected HTTP status or content type')
+        }
+        inspectText(label, await response.text(), path)
+      }
+    }
+  }
+  for (const path of [
+    '/private/planning/story-review.json',
+    '/private/planning/career-review.json',
+    '/private/planning/project-review.json',
+    '/private/planning/mind-review.json',
+    '/private/phase-08-review/index.html',
+    '/private/phase-09-review/index.html',
+    '/private/phase-09-review.zip',
+    '/recruiter/resume',
+  ]) {
+    const response = await fetch(url.origin + path, { redirect: 'manual' })
+    const label = `Withheld route ${++served}`
+    if (response.status !== 404) hits.push(label + ': expected HTTP 404')
+    inspectText(label, await response.text())
+  }
+}
+
 console.log(
   JSON.stringify(
     {
       scanned,
+      served,
       markers: markers.length,
       storyNotes: chapterCopy.length + Number(Boolean(draft.bridge)),
       projectMarkers: projectMarkers.filter(Boolean).length,

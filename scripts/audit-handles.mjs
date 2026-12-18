@@ -1,6 +1,8 @@
 import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 
+const port = process.env.DIGITAL_MIND_E2E_PORT ?? '4173'
+
 // Separate from heap sampling. Hold each handle only until its canvas reports
 // context loss, then verify it using the corresponding WebGL object predicate.
 const b = await chromium.launch({ channel: 'chromium' })
@@ -37,7 +39,7 @@ try {
       }
     }
   })
-  await page.goto('http://127.0.0.1:4173/work')
+  await page.goto(`http://127.0.0.1:${port}/work`)
   async function listeners() {
     const counts = []
     for (const expression of ['window', 'document']) {

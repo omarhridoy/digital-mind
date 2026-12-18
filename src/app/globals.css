@@ -46,8 +46,7 @@ a {
   text-underline-offset: 0.24em;
 }
 
-a:focus-visible,
-summary:focus-visible {
+:is(a, button, summary):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 5px;
 }
@@ -198,6 +197,8 @@ body:has(.journey) .chapter-menu {
   line-height: 1;
 }
 .chapter-menu nav {
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
   position: absolute;
   top: 100%;
   right: 0;
@@ -806,6 +807,8 @@ body:has(.journey) .chapter-menu {
   }
 
   .mobile-menu nav {
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
     position: absolute;
     z-index: 12;
     top: calc(100% + 0.65rem);

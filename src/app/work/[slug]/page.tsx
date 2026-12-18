@@ -5,7 +5,7 @@ import { getSiteContent } from '@/content'
 import { mindHref } from '@/content/mind'
 import { getMindGraph } from '@/content/mind-server'
 import { CaseStudyView } from '@/components/case-study'
-import { site } from '@/lib/site'
+import { pageMetadata } from '@/lib/page-metadata'
 
 type ProjectRouteProps = {
   params: Promise<{ slug: string }>
@@ -21,11 +21,10 @@ export async function generateMetadata({ params }: ProjectRouteProps): Promise<M
   const { projects } = await getSiteContent()
   const project = projects.find((item) => item.slug === slug)
 
-  return {
-    title: project?.visibility === 'public' ? project.title : 'Work',
-    description:
-      project?.visibility === 'public' ? project.caseStudy?.shortSummary : site.description,
+  if (project?.visibility !== 'public') {
+    return { title: 'Work', alternates: null, openGraph: null }
   }
+  return pageMetadata('/work/' + project.slug, project.title, project.caseStudy?.shortSummary)
 }
 
 export default async function ProjectPage({ params }: ProjectRouteProps) {
