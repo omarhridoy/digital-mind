@@ -43,7 +43,7 @@ const chapterNodes: Array<{ knot: number; anchor: string; label: string }> = [
 const hoverState = { knot: -1, strength: 0 }
 
 function NodeHotspots() {
-  const [hovered, setHovered] = useState<number | null>(null)
+  const [, setHovered] = useState<number | null>(null)
   return (
     <group>
       {chapterNodes.map((node, index) => {

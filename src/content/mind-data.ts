@@ -16,7 +16,7 @@ import {
 type Source =
   | { kind: 'profile' }
   | { kind: 'chapter'; id: string; label?: string }
-  | { kind: 'concept'; label: string; description: string }
+  | { kind: 'concept'; label: string; description: string; context?: string }
   | { kind: 'project' | 'role' | 'skill'; id: string }
   | { kind: 'technology'; project: string; id: string }
   | { kind: 'architecture'; project: string; id: string; step: number }
@@ -175,7 +175,7 @@ function resolveNode(
       }
     }
     case 'concept':
-      return { label: source.label, description: source.description }
+      return { label: source.label, description: source.description, context: source.context }
     case 'project': {
       const draft = content.projects.find((item) => item.id === source.id)
       if (preview && draft && !draft.caseStudy)

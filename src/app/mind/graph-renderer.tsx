@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { AdditiveBlending, Vector3 } from 'three'
+import { AdditiveBlending, Vector3, type Group } from 'three'
 import { tiers, type Tier } from '@/components/living-core/settings'
 import { regions, regionAnchor, type MindGraph, type Position } from '@/content/mind'
 import { buildBuffers, pointShaders, styleBuffers } from './graph-geometry'
@@ -47,10 +47,18 @@ function Universe(props: Props) {
     y: 0.09,
     z: 0,
     goal: origin,
+    zoomGoal: 1,
     until: 0,
   })
   const previous = useRef({ command: -1, reset: -1, selected: undefined as string | undefined })
   const labels = useRef<{ region: HTMLElement[]; focus?: HTMLElement }>({ region: [] })
+  const dust = useRef<Group>(null)
+  const uniforms = useMemo(
+    () => ({ pixelRatio: { value: gl.getPixelRatio() }, time: { value: 0 } }),
+    [gl],
+  )
+  const uniformsRef = useRef(uniforms)
+  const clock = useRef(0)
   const tap = useRef<{
     id: number
     x: number
@@ -92,9 +100,10 @@ function Universe(props: Props) {
     const chosen = graph.nodes.find((node) => node.id === selected)
     if (before.selected !== selected) {
       state.goal = chosen
-        ? [chosen.position[0] * 0.24, chosen.position[1] * 0.2, chosen.position[2] * 0.15]
+        ? [chosen.position[0] * 0.52, chosen.position[1] * 0.48, chosen.position[2] * 0.3]
         : origin
-      state.until = performance.now() + 285
+      state.zoomGoal = chosen ? 0.8 : 1
+      state.until = performance.now() + 1400
     }
     if (before.command !== -1 && (before.command !== command.key || before.reset !== reset)) {
       if (command.action === 'reset' || before.reset !== reset) {
@@ -103,10 +112,12 @@ function Universe(props: Props) {
           pitch: 0.025,
           zoom: 1,
           goal: origin,
-          until: performance.now() + 285,
+          zoomGoal: 1,
+          until: performance.now() + 1200,
         })
       } else {
-        state.zoom = clamp(state.zoom * (command.action === 'closer' ? 0.85 : 1.17), 0.65, 1.26)
+        state.zoomGoal = clamp(state.zoomGoal * (command.action === 'closer' ? 0.85 : 1.17), 0.6, 1.26)
+        state.until = performance.now() + 900
       }
     }
     previous.current = { command: command.key, reset, selected }
@@ -216,18 +227,28 @@ function Universe(props: Props) {
     if (!active || !host) return
     const state = orbit.current
     const { target, vector, points } = projection.current
-    const progressing = performance.now() < state.until
-    const blend = progressing ? 1 - Math.exp(-18 * Math.min(delta, 0.05)) : 1
+    clock.current += Math.min(delta, 0.05)
+    const t = clock.current
+    const blend = 1 - Math.exp(-2.6 * Math.min(delta, 0.05))
     state.x += (state.goal[0] - state.x) * blend
     state.y += (state.goal[1] - state.y) * blend
     state.z += (state.goal[2] - state.z) * blend
+    state.zoom += (state.zoomGoal - state.zoom) * blend
+    if (dust.current) {
+      dust.current.rotation.y = Math.sin(t * 0.021) * 0.05
+      dust.current.rotation.x = Math.cos(t * 0.017) * 0.02
+    }
+    uniformsRef.current.time.value = t
     const width = size.width
     const height = size.height
-    const distance = Math.max(9.25, (16.2 * height) / width) * state.zoom
+    const distance = Math.min(12, Math.max(9.25, (16.2 * height) / width)) * state.zoom
+    // Slow ambient drift: the universe breathes even when untouched.
+    const driftYaw = state.yaw + Math.sin(t * 0.045) * 0.035
+    const driftPitch = state.pitch + Math.cos(t * 0.037) * 0.018
     camera.position.set(
-      state.x + Math.sin(state.yaw) * distance,
-      state.y + Math.sin(state.pitch) * distance,
-      state.z + Math.cos(state.yaw) * Math.cos(state.pitch) * distance,
+      state.x + Math.sin(driftYaw) * distance,
+      state.y + Math.sin(driftPitch) * distance,
+      state.z + Math.cos(driftYaw) * Math.cos(driftPitch) * distance,
     )
     camera.lookAt(target.set(state.x, state.y, state.z))
     camera.updateMatrixWorld()
@@ -300,12 +321,12 @@ function Universe(props: Props) {
       first.current = true
       interaction.current.onFirstFrame()
     }
-    if (progressing) invalidate()
+    invalidate()
   }, 1)
 
-  const uniforms = useMemo(() => ({ pixelRatio: { value: gl.getPixelRatio() } }), [gl])
   return (
     <>
+      <group ref={dust}>
       <points geometry={data.field}>
         <pointsMaterial
           vertexColors
@@ -324,6 +345,7 @@ function Universe(props: Props) {
           opacity={0.71}
         />
       </lineSegments>
+      </group>
       <lineSegments geometry={data.edges}>
         <lineBasicMaterial
           vertexColors

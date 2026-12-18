@@ -10,5 +10,10 @@ export async function getMindGraph(content: SiteContent) {
       throw Error('Invalid graph review manifest')
     return buildMindGraph(content, manifest, true)
   }
-  return buildMindGraph(content, undefined, process.env.NODE_ENV === 'development')
+  if (process.env.NODE_ENV === 'development') {
+    // Résumé-derived draft population lives only in local preview.
+    const { localPreviewMindManifest } = await import('./local-preview')
+    return buildMindGraph(content, localPreviewMindManifest, true)
+  }
+  return buildMindGraph(content)
 }

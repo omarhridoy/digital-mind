@@ -8,12 +8,14 @@ const nodeVertex = `
   attribute float kind;
   attribute vec3 tint;
   uniform float pixelRatio;
+  uniform float time;
   varying vec3 vTint;
   varying float vKind;
   void main() {
     vec4 view = modelViewMatrix * vec4(position, 1.);
     gl_Position = projectionMatrix * view;
-    gl_PointSize = diameter * pixelRatio * clamp(11. / -view.z, .63, 1.5);
+    float pulse = 1. + .09 * sin(time * 1.15 + position.x * 2.7 + position.y * 3.4);
+    gl_PointSize = diameter * pulse * pixelRatio * clamp(11. / -view.z, .63, 1.5);
     vTint = tint;
     vKind = kind;
   }
@@ -174,6 +176,9 @@ export function styleBuffers(
       from === selected ? [to] : to === selected ? [from] : [],
     ),
   )
+  const hoverRelated = new Set(
+    graph.edges.flatMap(({ from, to }) => (from === hover ? [to] : to === hover ? [from] : [])),
+  )
   // Path-following: second-degree neighbours stay half-lit so a visitor
   // can trace where a connection leads next without losing the focus.
   const secondHop = new Set(
@@ -188,7 +193,7 @@ export function styleBuffers(
   graph.nodes.forEach(({ id, region }, i) => {
     const dim = !visible.has(id)
     const focus = id === selected || id === hover
-    const power = dim ? 0.024 : focus ? 1.4 : !selected || related.has(id) ? 0.9 : secondHop.has(id) ? 0.45 : 0.22
+    const power = dim ? 0.024 : focus ? 1.35 : hoverRelated.has(id) ? 1.05 : !selected || related.has(id) ? 0.85 : secondHop.has(id) ? 0.42 : 0.2
     const ink = buffers.colors[i]
     buffers.tint.setXYZ(i, ink.r * power, ink.g * power, ink.b * power)
     buffers.diameter.setX(i, region === 'centre' ? 69 : focus ? 48 : 32)
@@ -198,7 +203,8 @@ export function styleBuffers(
     const to = graph.nodes[b].id
     const dim = !visible.has(from) || !visible.has(to)
     const focus = from === selected || to === selected
-    const power = dim ? 0.018 : focus ? 0.76 : selected ? (secondHop.has(from) || secondHop.has(to) ? 0.2 : 0.065) : 0.3
+    const hoverFocus = from === hover || to === hover
+    const power = dim ? 0.018 : focus ? 0.72 : hoverFocus ? 0.62 : selected ? (secondHop.has(from) || secondHop.has(to) ? 0.18 : 0.06) : 0.27
     const color = buffers.colors[focus && from === selected ? b : a]
     for (let j = 0; j < subdivisions * 2; j++) {
       buffers.edgeTint.setXYZ(

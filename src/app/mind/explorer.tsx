@@ -241,9 +241,16 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
             )
           })}
         </section>
+        {selected && (
         <aside className="mind-detail" aria-labelledby="mind-detail-title">
-          {selected ? (
-            <>
+              <a
+                className="mind-detail-close"
+                href={mindHref({ ...state, node: undefined })}
+                onClick={(e) => follow(e)}
+                aria-label="Close details"
+              >
+                ×
+              </a>
               <p className="eyebrow">
                 <RegionMark region={selected.region} />
                 {regionLabel(selected.region)}
@@ -292,17 +299,8 @@ export function MindExplorer({ graph }: { graph: MindGraph }) {
                   Clear selection
                 </a>
               </div>
-            </>
-          ) : (
-            <>
-              <p className="eyebrow">The network</p>
-              <h2 id="mind-detail-title" ref={panel} tabIndex={-1}>
-                Follow a connection.
-              </h2>
-              <p>Select a node to see what connects it to the rest of the network.</p>
-            </>
-          )}
         </aside>
+        )}
       </div>
     </section>
   )
