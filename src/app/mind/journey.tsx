@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -13,7 +13,10 @@ import {
   type Region,
 } from '@/content/mind'
 import { GraphView } from './graph-view'
-import { AskPanel } from './ask-panel'
+// Lazy: the prototype panel is preview-gated, so its code should not
+// ship in the production /mind initial bundle at all.
+const AskPanel = lazy(() => import('./ask-panel').then((module) => ({ default: module.AskPanel })))
+import { stopAt, type JourneyStop } from './scroll'
 
 // Scroll journey through the six clusters (Omar's chosen design, 2026-12-18):
 // one persistent universe, camera travels cluster to cluster as sections
@@ -33,42 +36,73 @@ const framing: Record<Domain, string> = {
 
 type Stop = { id: string; label: string; region: Region | 'all' }
 
-export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; askEnabled?: boolean }) {
+export function MindJourney({
+  graph,
+  askEnabled = false,
+}: {
+  graph: MindGraph
+  askEnabled?: boolean
+}) {
   const router = useRouter()
   const [focus, setFocus] = useState<Region | 'all'>('all')
   const [activeStop, setActiveStop] = useState('mind-opening')
   const [highlight, setHighlight] = useState<ReadonlySet<string>>(new Set())
   const root = useRef<HTMLDivElement>(null)
-  const stops: Stop[] = [
-    { id: 'mind-opening', label: 'The whole mind', region: 'all' },
-    ...order.map((domain) => ({
-      id: `mind-${domain}`,
-      label: domains[domain].label,
-      region: domain as Region,
-    })),
-    ...(askEnabled ? [{ id: 'mind-ask', label: 'Ask My Mind', region: 'all' as const }] : []),
-    { id: 'mind-index', label: 'Every node', region: 'all' },
-  ]
+  // Fractional stop index scrubbed by scroll, read per frame by the
+  // renderer; discrete state below only tracks the nearest stop for the
+  // progress nav and highlight clearing.
+  const progress = useRef(0)
+  const stops: Stop[] = useMemo(
+    () => [
+      { id: 'mind-opening', label: 'The whole mind', region: 'all' },
+      ...order.map((domain) => ({
+        id: `mind-${domain}`,
+        label: domains[domain].label,
+        region: domain as Region,
+      })),
+      ...(askEnabled ? [{ id: 'mind-ask', label: 'Ask My Mind', region: 'all' as const }] : []),
+      { id: 'mind-index', label: 'Every node', region: 'all' },
+    ],
+    [askEnabled],
+  )
+  const stopRegions = useMemo<JourneyStop[]>(() => stops.map((stop) => stop.region), [stops])
 
   useEffect(() => {
-    const sections = root.current?.querySelectorAll<HTMLElement>('section[data-region]')
-    if (!sections) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const region = entry.target.getAttribute('data-region')
-            setFocus(region === 'all' ? 'all' : (region as Region))
-            setActiveStop(entry.target.id)
-            if (entry.target.id !== 'mind-ask') setHighlight(new Set())
-          }
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
+    const sections = Array.from(
+      root.current?.querySelectorAll<HTMLElement>('section[data-region]') ?? [],
     )
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
+    if (!sections.length) return
+    const offsets: number[] = []
+    let current = -1
+    function scroll() {
+      progress.current = stopAt(window.scrollY, offsets)
+      const nearest = Math.min(stops.length - 1, Math.max(0, Math.round(progress.current)))
+      if (nearest !== current) {
+        current = nearest
+        setFocus(stops[nearest].region)
+        setActiveStop(stops[nearest].id)
+        if (stops[nearest].id !== 'mind-ask') setHighlight(new Set())
+      }
+    }
+    function measure() {
+      const top =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      sections.forEach((section, i) => {
+        offsets[i] = section.getBoundingClientRect().top + window.scrollY - top
+      })
+      scroll()
+    }
+    const resize = new ResizeObserver(measure)
+    sections.forEach((section) => resize.observe(section))
+    window.addEventListener('scroll', scroll, { passive: true })
+    window.addEventListener('pageshow', measure)
+    measure()
+    return () => {
+      resize.disconnect()
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('pageshow', measure)
+    }
+  }, [stops])
 
   const nodeLink = (node: GraphNode) => (
     <Link key={node.id} className="mind-node-link" href={`/mind/${node.id}`}>
@@ -88,6 +122,8 @@ export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; a
           <GraphView
             graph={graph}
             focus={focus}
+            progress={progress}
+            stops={stopRegions}
             highlight={highlight}
             onSelect={(id) => router.push(`/mind/${id}`)}
           />
@@ -98,10 +134,13 @@ export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; a
           <a
             key={stop.id}
             href={`#${stop.id}`}
+            aria-label={stop.label}
             aria-current={stop.id === activeStop ? 'true' : undefined}
           >
             <span className="mind-progress-dot" aria-hidden="true" />
-            <span className="mind-progress-label">{stop.label}</span>
+            <span className="mind-progress-label" aria-hidden="true">
+              {stop.label}
+            </span>
           </a>
         ))}
       </nav>
@@ -110,8 +149,8 @@ export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; a
           <p className="eyebrow">The Neural Universe</p>
           <h1>Explore My Mind.</h1>
           <p>
-            Follow the ideas and connections behind the way I build. Scroll to travel
-            through the clusters; select any point of light to open its page.
+            Follow the ideas and connections behind the way I build. Scroll to travel through the
+            clusters; select any point of light to open its page.
           </p>
           <p className="mind-scroll-cue" aria-hidden="true">
             ↓ Scroll
@@ -151,19 +190,34 @@ export function MindJourney({ graph, askEnabled = false }: { graph: MindGraph; a
         )
       })}
       {askEnabled && (
-        <section className="mind-stop" id="mind-ask" data-region="all" aria-labelledby="mind-ask-title">
+        <section
+          className="mind-stop"
+          id="mind-ask"
+          data-region="all"
+          aria-labelledby="mind-ask-title"
+        >
           <div className="mind-copy">
             <p className="eyebrow">Ask My Mind</p>
             <h2 id="mind-ask-title">Ask the network.</h2>
-            <AskPanel onIlluminate={(ids) => setHighlight(new Set(ids))} />
+            <Suspense fallback={null}>
+              <AskPanel onIlluminate={(ids) => setHighlight(new Set(ids))} />
+            </Suspense>
           </div>
         </section>
       )}
-      <section className="mind-stop mind-index" id="mind-index" data-region="all" aria-labelledby="mind-index-title">
+      <section
+        className="mind-stop mind-index"
+        id="mind-index"
+        data-region="all"
+        aria-labelledby="mind-index-title"
+      >
         <div className="mind-copy mind-index-copy">
           <p className="eyebrow">The Whole Network</p>
           <h2 id="mind-index-title">Every node</h2>
-          <p>Blue and amber pathways settle into a shared form. Open any node to follow its connections.</p>
+          <p>
+            Blue and amber pathways settle into a shared form. Open any node to follow its
+            connections.
+          </p>
           {(['centre', ...order] as Region[]).map((region) => {
             const nodes = graph.nodes.filter((node) => node.region === region)
             if (!nodes.length) return null

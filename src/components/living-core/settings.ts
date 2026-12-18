@@ -6,7 +6,22 @@ export const tiers = {
 
 export type Tier = keyof typeof tiers
 export const motionPreferenceKey = 'digital-mind.static'
-export type Input = { x: number; y: number; progress: number; architect: number; architectCount: number }
+// QA pin: localStorage 'digital-mind.tier' = high|medium|low forces a
+// tier and disables the slow-frame downgrade, so device checks and e2e
+// runs on software rendering stay deterministic. Visitors never set it.
+export const tierOverrideKey = 'digital-mind.tier'
+export function tierOverride(value: string | null): Tier | null {
+  return value === 'high' || value === 'medium' || value === 'low' ? value : null
+}
+export type Input = {
+  x: number
+  y: number
+  progress: number
+  architect: number
+  architectCount: number
+  creator: number
+  creatorCount: number
+}
 export const seed = 0x4f53414c
 export const focus = [0.43, 0.46, 0.36] as const
 

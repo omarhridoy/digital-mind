@@ -1,7 +1,14 @@
 'use client'
 
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { initialTier, motionPreferenceKey, slowerTier, type Tier } from './settings'
+import {
+  initialTier,
+  motionPreferenceKey,
+  slowerTier,
+  tierOverride,
+  tierOverrideKey,
+  type Tier,
+} from './settings'
 import { chapters, chapterAt } from './chapters'
 
 const Renderer = lazy(() => import('./renderer'))
@@ -20,17 +27,36 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   }
 }
 
+function pinnedTier(): Tier | null {
+  try {
+    return tierOverride(localStorage.getItem(tierOverrideKey))
+  } catch {
+    return null
+  }
+}
+
 function deviceTier() {
-  return initialTier(
-    window.innerWidth,
-    matchMedia('(pointer: coarse)').matches,
-    navigator.hardwareConcurrency,
+  return (
+    pinnedTier() ??
+    initialTier(
+      window.innerWidth,
+      matchMedia('(pointer: coarse)').matches,
+      navigator.hardwareConcurrency,
+    )
   )
 }
 
 export function Experience() {
   const rail = useRef<HTMLDivElement>(null)
-  const input = useRef({ progress: 0, x: 0, y: 0, architect: -1, architectCount: 0 })
+  const input = useRef({
+    progress: 0,
+    x: 0,
+    y: 0,
+    architect: -1,
+    architectCount: 0,
+    creator: -1,
+    creatorCount: 0,
+  })
   const [mode, setMode] = useState<Mode>('waiting')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -133,6 +159,13 @@ export function Experience() {
       host.dataset.architect = String(detail.index)
     }
     window.addEventListener('architect-focus', architectFocus)
+    function creatorFocus(event: Event) {
+      const detail = (event as CustomEvent<{ index: number; count: number }>).detail
+      input.current.creator = detail.index
+      input.current.creatorCount = detail.count
+      host.dataset.creator = String(detail.index)
+    }
+    window.addEventListener('creator-focus', creatorFocus)
     function lost() {
       setMode('unavailable')
     }
@@ -154,6 +187,7 @@ export function Experience() {
       reduce.removeEventListener('change', choose)
       window.removeEventListener('scroll', scroll)
       window.removeEventListener('architect-focus', architectFocus)
+      window.removeEventListener('creator-focus', creatorFocus)
       window.removeEventListener('pageshow', measure)
       links[current]?.removeAttribute('aria-current')
       window.removeEventListener('pointermove', pointer)
@@ -193,7 +227,9 @@ export function Experience() {
                     input={input}
                     active={active}
                     onReady={() => setReady(true)}
-                    onSlow={() => setMode(slowerTier(mode))}
+                    onSlow={() => {
+                      if (!pinnedTier()) setMode(slowerTier(mode))
+                    }}
                     onFail={fail}
                   />
                 </Suspense>

@@ -208,7 +208,8 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     // instantly so the intro is always skippable.
     const introTarget = raw > 0.02 ? 1 : Math.min(1, a.intro.value + dt / 2.8)
     a.intro.value = b.intro.value = introTarget
-    hoverState.strength += ((hoverState.knot >= 0 ? 1 : 0) - hoverState.strength) * (1 - Math.exp(-dt * 7))
+    hoverState.strength +=
+      ((hoverState.knot >= 0 ? 1 : 0) - hoverState.strength) * (1 - Math.exp(-dt * 7))
     if (hoverState.knot >= 0) a.hover.value[0] = b.hover.value[0] = hoverState.knot
     a.hover.value[1] = b.hover.value[1] = hoverState.strength
     // Creations branch focus: three dwell stops (Alongside, Rupo, Territory)
@@ -242,8 +243,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
           Math.min(1, Math.max(0, (3 - position) / 0.45))
         : 0
     if (archPick >= 0) {
-      archPickSmooth.current +=
-        (archPick - archPickSmooth.current) * (1 - Math.exp(-dt * 2.2))
+      archPickSmooth.current += (archPick - archPickSmooth.current) * (1 - Math.exp(-dt * 2.2))
     } else {
       archPickSmooth.current = archT * Math.max(archCount - 1, 0)
     }
@@ -252,6 +252,14 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     a.archStrength.value = b.archStrength.value = archStrength
     a.focus.value = b.focus.value = [focusY, focusStrength * 0.85]
     a.signal.value = b.signal.value = signal
+    // Test seam, following the data-chapter/data-creation pattern: the
+    // values actually fed to the shader this frame.
+    const canvas = gl.domElement
+    const chapterText = position.toFixed(3)
+    if (canvas.dataset.chapterProgress !== chapterText) canvas.dataset.chapterProgress = chapterText
+    const signalText = signal.toFixed(3)
+    if (canvas.dataset.signal !== signalText) canvas.dataset.signal = signalText
+    canvas.dataset.clockTime = t.toFixed(3)
     a.pixelScale.value = b.pixelScale.value = scale
     core.rotation.x += ((-y * 0.09 + Math.sin(t * 0.29) * 0.05) * motion - core.rotation.x) * ease
     core.rotation.y += ((x * 0.14 + Math.sin(t * 0.24) * 0.12) * motion - core.rotation.y) * ease
@@ -317,25 +325,25 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   return (
     <>
       <DustField />
-    <group ref={group}>
-      <NodeHotspots />
-      <lineSegments key={tier + '-lines'} frustumCulled={false}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[lines.positions, 3]} />
-          <bufferAttribute attach="attributes-light" args={[lines.light, 3]} />
-          <bufferAttribute attach="attributes-route" args={[lines.route, 4]} />
-        </bufferGeometry>
-        <shaderMaterial ref={threads} {...material} fragmentShader={filament} />
-      </lineSegments>
-      <points key={tier + '-points'} frustumCulled={false}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[points.positions, 3]} />
-          <bufferAttribute attach="attributes-light" args={[points.light, 3]} />
-          <bufferAttribute attach="attributes-route" args={[points.route, 4]} />
-        </bufferGeometry>
-        <shaderMaterial ref={dots} {...material} fragmentShader={particle} />
-      </points>
-    </group>
+      <group ref={group}>
+        <NodeHotspots />
+        <lineSegments key={tier + '-lines'} frustumCulled={false}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[lines.positions, 3]} />
+            <bufferAttribute attach="attributes-light" args={[lines.light, 3]} />
+            <bufferAttribute attach="attributes-route" args={[lines.route, 4]} />
+          </bufferGeometry>
+          <shaderMaterial ref={threads} {...material} fragmentShader={filament} />
+        </lineSegments>
+        <points key={tier + '-points'} frustumCulled={false}>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[points.positions, 3]} />
+            <bufferAttribute attach="attributes-light" args={[points.light, 3]} />
+            <bufferAttribute attach="attributes-route" args={[points.route, 4]} />
+          </bufferGeometry>
+          <shaderMaterial ref={dots} {...material} fragmentShader={particle} />
+        </points>
+      </group>
     </>
   )
 }

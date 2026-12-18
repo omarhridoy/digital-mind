@@ -132,9 +132,17 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   padding-block: 3.75rem 6.25rem;
   pointer-events: none;
 }
-.hero-copy,
-.chapter-copy,
 .scroll-cue {
+  pointer-events: auto;
+}
+/* Copy is click-through so chapter nodes stay selectable behind it;
+   only interactive elements inside copy capture pointer events. */
+.hero-copy,
+.chapter-copy {
+  pointer-events: none;
+}
+.hero-copy :is(a, button, input, select, textarea, label),
+.chapter-copy :is(a, button, input, select, textarea, label) {
   pointer-events: auto;
 }
 .hero-copy,
@@ -508,7 +516,10 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   cursor: pointer;
   font: inherit;
   opacity: 0.78;
-  transition: opacity 0.45s ease, border-color 0.45s ease, background 0.45s ease,
+  transition:
+    opacity 0.45s ease,
+    border-color 0.45s ease,
+    background 0.45s ease,
     box-shadow 0.45s ease;
 }
 .architect-place-dot {
@@ -517,7 +528,9 @@ html:has(.scene-rail:is([data-mode='static'], [data-mode='unavailable'])) {
   border-radius: 50%;
   border: 1px solid var(--color-ice, #76dbff);
   background: #080b12;
-  transition: background 0.45s ease, box-shadow 0.45s ease;
+  transition:
+    background 0.45s ease,
+    box-shadow 0.45s ease;
 }
 .architect-clusters button strong {
   color: var(--color-text, #f3f5f7);

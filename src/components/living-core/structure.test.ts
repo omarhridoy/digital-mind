@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { blend, focus, frameMonitor, initialTier, slowerTier, tiers } from './settings'
+import {
+  blend,
+  focus,
+  frameMonitor,
+  initialTier,
+  slowerTier,
+  tierOverride,
+  tiers,
+} from './settings'
 import { buildStructure, knots } from './structure'
 import { chapters, chapterAt, progressAt } from './chapters'
 import { architectCenter, terraces, shoots, crown } from './forms'
@@ -60,6 +68,9 @@ describe('Living Core presets', () => {
     expect(initialTier(1440, true, 12)).toBe('medium')
     expect(initialTier(390, false, 8)).toBe('medium')
     expect(initialTier(1440, false, 4)).toBe('low')
+    expect(tierOverride('low')).toBe('low')
+    expect(tierOverride('static')).toBeNull()
+    expect(tierOverride(null)).toBeNull()
     expect(tiers.high.dpr).toBeLessThanOrEqual(1.5)
     expect(tiers.medium.particles).toBeLessThanOrEqual(8000)
     expect(tiers.low.dpr).toBe(1)

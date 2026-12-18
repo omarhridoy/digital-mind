@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('digital-mind.tier', 'low'))
+})
+
 const rail = '.scene-rail'
 async function live(page: Page) {
   await expect(page.locator(rail)).toHaveAttribute('data-live', 'true', { timeout: 15000 })
@@ -22,14 +26,14 @@ async function still(page: Page) {
   )
 }
 
-// Read the value used by the actual shader, so scrolling HTML alone cannot pass.
+// Read the value fed to the shader this frame (renderer mirrors its
+// uniforms to canvas data attributes; bloom's composite program makes
+// direct WebGL uniform readback unreliable), so scrolling HTML alone
+// cannot pass.
 function signal(page: Page) {
   return page.evaluate(() => {
-    const gl = document.querySelector('canvas')?.getContext('webgl2')
-    if (!gl) return null
-    const program = gl.getParameter(gl.CURRENT_PROGRAM)
-    const location = program && gl.getUniformLocation(program, 'signal')
-    return location && gl.getUniform(program, location)
+    const value = document.querySelector('canvas')?.dataset.signal
+    return value === undefined ? null : Number(value)
   })
 }
 
@@ -136,11 +140,7 @@ test('leaving the journey stops the shader clock and returning restarts it', asy
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
   await expect(page.locator(rail)).toHaveAttribute('data-active', 'false')
   const readClock = () =>
-    page.evaluate(() => {
-      const gl = document.querySelector('canvas')!.getContext('webgl2')!
-      const program = gl.getParameter(gl.CURRENT_PROGRAM)
-      return gl.getUniform(program, gl.getUniformLocation(program, 'clockTime')!)
-    })
+    page.evaluate(() => Number(document.querySelector('canvas')!.dataset.clockTime))
   const time = await readClock()
   await page.evaluate(
     () =>

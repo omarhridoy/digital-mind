@@ -29,10 +29,10 @@ each task using real evidence. “Ready for review” is not “Approved”.
 | 06 Survivor story | Implementation and UX approved by Omar | [Phase 06 report](docs/phase-reports/phase-06-interruption-reconnection.md), private text-only preview, optional gallery with synthetic fixture coverage. Publication decisions, images and human verification remain open. |
 | 07 Case studies | Implementation, visuals and UX approved by Omar | [Phase 07 report](docs/phase-reports/phase-07-creations-and-case-studies.md). Release status, attribution, authentic assets and publication remain open. |
 | 08 Mind graph | Implementation, visuals and UX approved by Omar | [Phase 08 report](docs/phase-reports/phase-08-explore-my-mind.md). Exact claims and relationship discovery await publication decisions. |
-| 09 Hardening | Private candidate for owner review | [Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md) and [defect register](docs/phase-reports/phase-09-qa-register.md). Simulated homepage LCP, physical device and accessibility sign-off remain open. |
+| 09 Hardening | Private candidate for owner review; 09B vision rebuild ready for review (18 Dec 2026) | [Phase 09 report](docs/phase-reports/phase-09-launch-hardening.md) and [defect register](docs/phase-reports/phase-09-qa-register.md). Simulated homepage LCP, physical device and accessibility sign-off remain open. |
 | 10 Release | Not started | Host/domain/publication approval pending. |
 | 11 Playground | Deferred | Territory first after stable baseline. |
-| 12 AI | Deferred | Provider, privacy, cost and evaluation approval needed. |
+| 12 AI | Prototype groundwork only (preview-gated) | Local extractive Ask My Mind + 20-question eval done 18 Dec 2026; provider, privacy, cost and public-enable approval still needed. |
 | 13 Additions | Deferred | Clocktower/Emotional Receipts plans and evidence pending. |
 
 ## Current decisions
@@ -132,4 +132,112 @@ See PROJECT.md §14. The Phase 07 source review backs the private draft. Omar st
 - Omar authorised the prototype 2026-12-18. Panel in the `/mind` scroll journey + `POST /api/ask`; production hides both (404) unless `ASK_MY_MIND_ENABLED=true` after provider/budget/content approval.
 - Default answerer is local extractive retrieval over the mind graph — no keys, no spend. OpenAI/Anthropic providers are env opt-in only, behind the same guardrails, with output validated to known node IDs and local fallback.
 - Cited nodes illuminate in the universe; citations link to node pages; résumé draft nodes are marked pending publication approval and never enter the production graph.
-- Design, provider/cost comparison, guardrails and 20-question eval plan: [docs/ask-my-mind-prototype.md](docs/ask-my-mind-prototype.md).
+- Design, provider/cost comparison, guardrails and 20-question eval plan: [docs/ask-my-mind-prototype.md](docs/ask-my-mind-prototype.md). Eval run 2026-12-18: 20/20 after retrieval fixes, [docs/ask-my-mind-eval.md](docs/ask-my-mind-eval.md).
+
+## Phase 09B — vision rebuild and queue (18 December 2026)
+
+State: **ready for Omar's review on branch `phase-09b2-prototype`. Not
+merged, no pull request, no deployment.** Omar authorised the work not
+needing his involvement on 2026-12-18; the approvals recorded below are
+only the ones he actually gave that day.
+
+### What happened today
+
+- Omar shared the original vision breakdown and said the 3D element
+  felt off; the homepage was rebuilt around it: full-bleed Living Core
+  with cinematic camera poses per chapter, subtle bloom (dialled back
+  per art direction: near-black, ice blue, amber; err dimmer; no node
+  rings), pinned cinematic beats, soft-capped knot brightness.
+- Vision rebuild 1–6: opening assembly sequence (particles form the
+  core), clickable Architect career clusters, Creator gallery project
+  worlds, Explore My Mind six clusters with path following, clickable
+  chapter nodes in the Living Core, hover labels, pathway illumination
+  and ambient dust depth. Node rings were then removed at Omar's
+  direction; hover label and pathway illumination remain.
+- Explore My Mind was rebuilt three times in the day and settled as a
+  scroll journey: one persistent universe, camera travels cluster to
+  cluster (Knowledge, Experience, Creations, Memories, Values,
+  Future), featured nodes as links, closing index of every node, slim
+  progress dots, and node pages at `/mind/[slug]` with connections as
+  links for path following. The dock/search/filter explorer was
+  deleted. **Omar approved this Explore My Mind scroll journey with
+  node pages on 2026-12-18.** Production generates only the approved
+  node pages; résumé draft nodes render only in local preview and 404
+  in production.
+- Ask My Mind prototype (Phase 12 groundwork, preview only): see the
+  section above and
+  [docs/ask-my-mind-prototype.md](docs/ask-my-mind-prototype.md).
+  Default answerer is local extractive retrieval — no keys, no spend.
+  Production hides the panel and 404s `/api/ask` unless Omar enables
+  it after approving provider, budget and content scope.
+- Content promotion: Omar approved his current role (Software
+  Developer at Aptus Business Solutions, Nov 2022–present), Applied AI
+  as the next role target, and publishing his email and LinkedIn.
+  Those facts are now in production content (10 production mind nodes
+  including Applied AI Engineering). Past roles, skills, education,
+  hobbies, values and story content remain preview/draft pending his
+  decisions in the content approval pack.
+
+### Queue items 1–6 (authorised 2026-12-18)
+
+Local commits are on `phase-09b2-prototype`; the remote branch carries
+snapshot commits of the same trees, so remote SHAs differ from local
+SHAs. Nothing is merged or deployed.
+
+1. Explore My Mind continuous scroll-scrubbed camera and cluster
+   emphasis — local `dc29e3a`.
+2. Explore My Mind subtle bloom on medium/high tiers — local
+   `4b95701`.
+3. Creator depth: floating concept phone and explorable architecture —
+   local `cc6ca3d`.
+4. Architect places: separated career clusters with camera tracking —
+   local `2dcc327`; remote snapshot `1f9d34f` (verified 2026-12-18,
+   parent `eaa4542`, the content-promotion snapshot).
+5. Ask My Mind 20-question eval — local `af3a030`, remote `9757dae`.
+   First run 16/20; retrieval fixes (synonym weighting, cluster-anchor
+   penalty, specific-token unknown gate); rerun 20/20 against the
+   local extractive answerer, production scope clean. Report:
+   [docs/ask-my-mind-eval.md](docs/ask-my-mind-eval.md).
+6. Hardening — local `e98f8ac`; remote push attempted 2026-12-18,
+   approval timed out, so at time of writing the remote head is still
+   the item 5 snapshot `9757dae` and item 6 is local-only.
+   Accessibility: mind progress links keep accessible names and
+   usable targets at mobile widths (were 7×7px, unnamed); nav/footer
+   link targets enlarged; Ask input gets inherited font, focus ring
+   and readable placeholder; recruiter skill-filter radios show focus
+   on their pill; journey copy is click-through so canvas nodes stay
+   selectable behind copy on narrow screens. Performance: the gated
+   Ask panel is lazy-loaded out of the production `/mind` initial
+   bundle; the Three.js chunk (~939 kB, ~246 kB gzip) was already
+   lazy and is in no route's initial scripts. Test repair: shader
+   uniform readback broke when bloom's composite became the current
+   program, so the renderer mirrors chapter/signal/clock to canvas
+   data attributes; a QA tier pin (`digital-mind.tier`) keeps e2e
+   deterministic on software rendering; the recruiter spec now
+   expects the approved contact/history. Checks: `npm run check`
+   (102 unit tests), `npm run build`, browser audit at 320/390/1440
+   with zero console errors and zero horizontal overflow, contrast
+   tokens all ≥8:1 on the near-black background, e2e 69 passed,
+   15 skipped.
+
+Queue item 7 is this section. Its local commit follows item 6; remote
+status is whatever the branch head shows when read — this ledger does
+not claim a push it cannot see.
+
+### Open Omar decisions
+
+- Homepage visual verdict on the vision rebuild (Explore My Mind
+  journey is approved; the homepage as a whole is not yet).
+- Content approval pack: past roles (including whether client names
+  may be published), skills, education, hobbies, values, Interruption
+  wording and photos, headline/tagline wording, project links and
+  screenshots (projects still building).
+- Ask My Mind: provider (local-only, OpenAI or Anthropic), public /
+  gated / preview-only, rate-limit and budget caps, disclaimer and
+  suggested-question wording. Eval must rerun against any model
+  provider before a public enable.
+- Phase 10: host, domain and publication approval. Vercel is
+  connected with nothing linked; no deploy without Omar's explicit
+  go-ahead.
+- Local follow-ups from his machine: regenerate binary stills, e2e
+  rerun result there, mobile hero check on a physical device.

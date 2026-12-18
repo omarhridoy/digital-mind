@@ -149,6 +149,7 @@ h3,
 
 .desktop-nav a,
 .mobile-menu a {
+  padding-block: 0.55rem;
   color: var(--color-text-secondary);
   font-size: 0.9rem;
   text-decoration: none;
@@ -725,6 +726,8 @@ body:has(.journey) .chapter-menu {
 }
 
 .footer-inner a {
+  display: inline-block;
+  padding-block: 0.55rem;
   color: var(--color-ice);
   text-decoration: none;
 }

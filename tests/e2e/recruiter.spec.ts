@@ -20,7 +20,7 @@ test('Work and Recruiter are one action away, including at narrow widths', async
   await nav.getByRole('link', { name: 'Work', exact: true }).click()
   await expect(page).toHaveURL(/\/work$/)
 })
-test('production withholds private review records, contact and unavailable PDF', async ({
+test('production withholds private review records and unavailable PDF; approved contact shows', async ({
   page,
   request,
 }) => {
@@ -28,11 +28,10 @@ test('production withholds private review records, contact and unavailable PDF',
   expect(await response!.text()).not.toMatch(
     /Private draft|End date pending|draft project concepts|Software Engineer · Product Builder/,
   )
-  await expect(
-    page.locator(
-      'canvas, .history, .skill-index, [download], a[href^="mailto:"], .project-summaries',
-    ),
-  ).toHaveCount(0)
+  await expect(page.locator('canvas, .skill-index, [download], .project-summaries')).toHaveCount(0)
+  // Owner-approved current role and contact are published (2026-12-18).
+  await expect(page.locator('.history')).toContainText('Aptus Business Solutions')
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(1)
   await expect(page.getByText('Résumé download is currently unavailable.')).toBeVisible()
   const pdf = await request.get('/recruiter/resume')
   expect(pdf.status()).toBe(404)

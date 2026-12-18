@@ -242,6 +242,11 @@
   font-size: 0.84rem;
   color: #ccdaea;
 }
+/* The radio itself is visually hidden; show its focus on the pill. */
+.skill-filter input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
 .skill-filter :checked + span {
   background: var(--color-ice);
   font-weight: 650;

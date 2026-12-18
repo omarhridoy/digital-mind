@@ -1,5 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('digital-mind.tier', 'low'))
+})
+
 const anchors = ['home', 'curiosity', 'experience', 'story', 'purpose', 'work', 'contact']
 const ids = [
   'home',
@@ -23,11 +27,8 @@ async function frame(page: Page, position: number) {
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const gl = document.querySelector('canvas')?.getContext('webgl2')
-        const program = gl?.getParameter(gl.CURRENT_PROGRAM)
-        return gl && program
-          ? gl.getUniform(program, gl.getUniformLocation(program, 'chapter')!)
-          : -1
+        const value = document.querySelector('canvas')?.dataset.chapterProgress
+        return value === undefined ? -1 : Number(value)
       }),
     )
     .toBeCloseTo(shaped(position), 2)
@@ -71,10 +72,15 @@ async function traverse(page: Page) {
   await expect(page.locator('.concept-links')).toHaveCount(0)
 }
 
-test('one canvas carries every chapter and midpoint forward and back', async ({ page }) =>
-  traverse(page))
+test('one canvas carries every chapter and midpoint forward and back', async ({ page }) => {
+  // 25 scroll positions against a live shader; software rendering in
+  // parallel workers needs more than the default 30s.
+  test.setTimeout(90_000)
+  await traverse(page)
+})
 
 test('360px journey supports touch gestures and direct navigation', async ({ page, isMobile }) => {
+  test.setTimeout(90_000)
   test.skip(!isMobile, 'Use the touch-enabled viewport')
   await page.setViewportSize({ width: 360, height: 800 })
   await traverse(page)

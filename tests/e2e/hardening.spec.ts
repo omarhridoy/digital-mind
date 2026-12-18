@@ -56,3 +56,17 @@ test('a missing first-view poster does not block content or the live renderer', 
     timeout: 20_000,
   })
 })
+
+test('mind progress links keep names and usable targets at every width', async ({ page }) => {
+  await page.goto('/mind')
+  const progress = page.getByRole('navigation', { name: 'Mind journey' })
+  for (const name of ['The whole mind', 'Knowledge', 'Experience', 'Every node']) {
+    const link = progress.getByRole('link', { name, exact: true })
+    await expect(link).toBeVisible()
+    const box = await link.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(24)
+    expect(box?.width).toBeGreaterThanOrEqual(24)
+  }
+  // The Ask prototype stays out of the production page entirely.
+  await expect(page.getByLabel('Ask a question about Omar’s work')).toHaveCount(0)
+})
