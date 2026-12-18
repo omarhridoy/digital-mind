@@ -11,6 +11,14 @@ const ids = [
   'becoming',
 ]
 
+// 09B.2 dwell shaping: shader chapter uniform follows the shaped
+// progress (dwell at poses, travel between), not raw scroll position.
+const shaped = (position: number) => {
+  const index = Math.min(5, Math.floor(position))
+  const p = Math.min(1, Math.max(0, position - index))
+  return index + (p - (Math.sin(p * Math.PI * 2) / (Math.PI * 2)) * 0.62)
+}
+
 async function frame(page: Page, position: number) {
   await expect
     .poll(() =>
@@ -22,7 +30,7 @@ async function frame(page: Page, position: number) {
           : -1
       }),
     )
-    .toBeCloseTo(position, 2)
+    .toBeCloseTo(shaped(position), 2)
   if (Number.isInteger(position)) {
     await expect(page.locator('.scene-rail')).toHaveAttribute('data-chapter', ids[position])
     await expect(page.locator('.chapter-menu [aria-current=location]')).toHaveAttribute(

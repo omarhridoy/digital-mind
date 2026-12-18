@@ -47,7 +47,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     if (tier === 'low') return null
     const fx = new EffectComposer(gl)
     fx.addPass(new RenderPass(scene, camera))
-    fx.addPass(new UnrealBloomPass(new Vector2(1280, 720), 0.38, 0.55, 0.32))
+    fx.addPass(new UnrealBloomPass(new Vector2(640, 360), 0.38, 0.55, 0.32))
     return fx
   }, [gl, scene, camera, tier])
   useEffect(() => () => composer?.dispose(), [composer])
@@ -147,7 +147,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
         const key = `${size.width}x${size.height}@${gl.getPixelRatio()}`
         if (composerSize.current !== key) {
           composerSize.current = key
-          composer.setPixelRatio(gl.getPixelRatio())
+          composer.setPixelRatio(Math.min(gl.getPixelRatio(), 1.25))
           composer.setSize(size.width, size.height)
         }
         composer.render()
