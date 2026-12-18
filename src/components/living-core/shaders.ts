@@ -9,6 +9,8 @@ export const vertex = `
   uniform float intro;
   uniform vec2 hover;
   uniform vec2 focus;
+  uniform vec2 arch;
+  uniform float archStrength;
   uniform vec3 source[16];
   uniform vec3 terraces[16];
   uniform vec3 shoots[16];
@@ -18,6 +20,24 @@ export const vertex = `
   varying vec3 tint;
   varying float intensity;
   float weight(float index) { return max(0., 1. - abs(chapter - index)); }
+  // Architect places (mirror of architectCenter in forms.ts): knots are
+  // gathered around one centre per career stage, separated by negative
+  // space; paths between places become faint bridges.
+  float clusterOf(float knot) {
+    float count = max(arch.y, 1.);
+    return min(count - 1., floor(knot * count / 16.));
+  }
+  vec3 clusterCenter(float cluster) {
+    float count = max(arch.y, 1.);
+    if (count <= 1.) return vec3(0.);
+    float t = cluster / (count - 1.);
+    return vec3(mix(-1.85, 1.85, t), mix(-.8, .8, t), -.35 * sin(t * 3.14159));
+  }
+  vec3 clusterPos(float knot, vec3 local) {
+    float count = max(arch.y, 1.);
+    float spread = count <= 1. ? .5 : min(.4, 1.5 / count);
+    return clusterCenter(clusterOf(knot)) + local * spread;
+  }
   void main() {
     vec3 p = position;
     // Opening assembly: particles start scattered in the dark and connect
@@ -36,6 +56,8 @@ export const vertex = `
     float mature = weight(6.);
     float warmth = light.x;
     float visibility = 1.;
+    float archBridge = 1.;
+    float archEmphasis = 1.;
     float phase = route.z / 255.;
     float u = route.w == 0. ? 0. : phase;
     float arc = sin(3.14159*u);
@@ -45,11 +67,17 @@ export const vertex = `
       int b = int(route.y);
       vec3 offset = position - mix(source[a],source[b],u);
       if(order > 0.) {
-        // Three runs per cable, with fine parallel traces on each tier.
-        vec3 leg = vec3(smoothstep(.2,.8,u),.5*smoothstep(0.,.2,u)+.5*smoothstep(.8,1.,u),u);
-        vec3 grid = mix(terraces[a],terraces[b],leg);
-        grid.y += .22 * grid.x;
-        p += order*(grid + offset * (route.w==0.? .42 : .095) - position);
+        // Gather into separated places, one per career stage. Bridges
+        // between places fade mid-span; the selected place (arch.x,
+        // smoothed in the renderer) carries the emphasis.
+        vec3 gathered = mix(clusterPos(route.x, terraces[a]), clusterPos(route.y, terraces[b]), u);
+        float bridge = step(.5, abs(clusterOf(route.x) - clusterOf(route.y)));
+        archBridge = mix(1., .05 + .45 * pow(abs(u - .5) * 2., 2.), bridge);
+        float nearPick = max(
+          exp(-pow(clusterOf(route.x) - arch.x, 2.) * 1.4),
+          exp(-pow(clusterOf(route.y) - arch.x, 2.) * 1.4));
+        archEmphasis = mix(.22, arch.y <= 1. ? 1.35 : 2.2, nearPick);
+        p += order*(gathered + offset * (route.w==0.? .2 : .05) - position);
         warmth *= 1.-order*.8;
       }
       if(quiet > 0.) {
@@ -128,6 +156,9 @@ export const vertex = `
     if (focus.y > 0.) {
       float band = exp(-pow((p.y - focus.x) * 1.9, 2.));
       intensity *= mix(1., .28 + .72 * band, focus.y);
+    }
+    if (archStrength > 0.) {
+      intensity *= mix(1., archBridge * archEmphasis, archStrength);
     }
   }
 `

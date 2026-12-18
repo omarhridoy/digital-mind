@@ -23,3 +23,15 @@ export const crown = new Float32Array([
   -0.31, 0.16, -0.31, 0.66, -0.22, 0.24, -0.96, -0.4, -0.6, 0.04, 0.25, 0.1, -0.2, 0.39, 1.02, 0.54,
   -0.23,
 ])
+
+// Architect places: each career stage is a distinct spatial cluster.
+// Centres climb a shallow arc (earliest stage lower-left, latest
+// upper-right) with real negative space between them; the vertex
+// shader mirrors this formula to gather knots around each centre,
+// and the camera tracks the selected centre. A single approved stage
+// sits at the origin as one place.
+export function architectCenter(index: number, count: number): [number, number, number] {
+  if (count <= 1) return [0, 0, 0]
+  const t = Math.min(1, Math.max(0, index / (count - 1)))
+  return [-1.85 + 3.7 * t, -0.8 + 1.6 * t, -0.35 * Math.sin(t * Math.PI)]
+}

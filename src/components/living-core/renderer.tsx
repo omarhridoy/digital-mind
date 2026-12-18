@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { blend, frameMonitor, tiers, type Input, type Tier } from './settings'
 import { chapters, last } from './chapters'
-import { terraces, shoots, crown } from './forms'
+import { architectCenter, terraces, shoots, crown } from './forms'
 import { particle, filament, vertex } from './shaders'
 import { buildStructure, knots } from './structure'
 
@@ -141,6 +141,7 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
   const dots = useRef<ShaderMaterial>(null)
   const threads = useRef<ShaderMaterial>(null)
   const lookState = useRef({ x: 0, y: 0, z: 0 })
+  const archPickSmooth = useRef(0)
   const gl = useThree((state) => state.gl)
   const scene = useThree((state) => state.scene)
   const camera = useThree((state) => state.camera)
@@ -168,6 +169,8 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
       intro: { value: 0 },
       hover: { value: [0, 0] },
       focus: { value: [0, 0] },
+      arch: { value: [-1, 0] },
+      archStrength: { value: 0 },
       source: { value: knots },
       terraces: { value: terraces },
       shoots: { value: shoots },
@@ -215,30 +218,39 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const focusSeg = Math.min(1.999, focusT * 2)
     const focusIdx = Math.floor(focusSeg)
     const focusLocal = dwell(focusSeg - focusIdx)
-    const focusY = blend(focusStops[focusIdx], focusStops[focusIdx + 1], focusLocal)
+    const scrollFocusY = blend(focusStops[focusIdx], focusStops[focusIdx + 1], focusLocal)
+    // A visitor-selected project pins the branch emphasis to that
+    // project's family instead of the scroll sweep (Creator gallery).
+    const creatorPick = input.current.creator
+    const creatorCount = input.current.creatorCount
+    const focusY =
+      creatorPick >= 0 && creatorCount > 1
+        ? blend(0.72, -0.72, creatorPick / (creatorCount - 1))
+        : scrollFocusY
     const focusStrength =
       Math.min(1, Math.max(0, (position - 4.45) / 0.35)) *
       Math.min(1, Math.max(0, (6 - position) / 0.45))
-    // Architect: track across grouped components (PROJECT.md preset).
-    // Emphasis sweeps terrace levels top to bottom while the camera
-    // tracks left to right across the structured clusters.
+    // Architect: truly separated places, one cluster per career stage.
+    // The selected place carries the emphasis and the camera tracks its
+    // centre; selection glides (smoothed pick) instead of snapping.
     const archT = Math.min(1, Math.max(0, (position - 1.5) / 1.2))
-    const archStrength =
-      Math.min(1, Math.max(0, (position - 1.45) / 0.35)) *
-      Math.min(1, Math.max(0, (3 - position) / 0.45))
-    const archSweepY = blend(0.8, -0.8, dwell(archT))
-    // A visitor-selected career cluster pins the emphasis band to that
-    // stage's terrace level instead of the scroll sweep.
     const archPick = input.current.architect
     const archCount = input.current.architectCount
-    const archY =
-      archPick >= 0 && archCount > 1
-        ? blend(0.8, -0.8, archPick / (archCount - 1))
-        : archSweepY
-    a.focus.value = b.focus.value =
-      archStrength > focusStrength
-        ? [archY, archStrength * 0.55]
-        : [focusY, focusStrength * 0.85]
+    const archStrength =
+      archCount > 0
+        ? Math.min(1, Math.max(0, (position - 1.45) / 0.35)) *
+          Math.min(1, Math.max(0, (3 - position) / 0.45))
+        : 0
+    if (archPick >= 0) {
+      archPickSmooth.current +=
+        (archPick - archPickSmooth.current) * (1 - Math.exp(-dt * 2.2))
+    } else {
+      archPickSmooth.current = archT * Math.max(archCount - 1, 0)
+    }
+    const archCentre = architectCenter(archPickSmooth.current, Math.max(archCount, 1))
+    a.arch.value = b.arch.value = [archPickSmooth.current, archCount]
+    a.archStrength.value = b.archStrength.value = archStrength
+    a.focus.value = b.focus.value = [focusY, focusStrength * 0.85]
     a.signal.value = b.signal.value = signal
     a.pixelScale.value = b.pixelScale.value = scale
     core.rotation.x += ((-y * 0.09 + Math.sin(t * 0.29) * 0.05) * motion - core.rotation.x) * ease
@@ -253,9 +265,16 @@ function Sculpture({ tier, input, onFail, onSlow, onReady, active }: Props) {
     const target = [0, 1, 2].map((axis) => blend(from.cam[axis], to.cam[axis], progress) * fit)
     const look = [0, 1, 2].map((axis) => blend(from.look[axis], to.look[axis], progress))
     look[1] += focusY * focusStrength * 0.55
-    look[0] += blend(-0.75, 0.75, dwell(archT)) * archStrength
-    look[1] += archY * archStrength * 0.35
-    target[0] += blend(-1.1, 2.4, dwell(archT)) * archStrength
+    // Camera tracking per Architect place: look and dolly follow the
+    // selected cluster centre while keeping neighbouring places in frame.
+    // Bias the look right so the selected place sits left of centre,
+    // clear of the detail panel on the right.
+    look[0] += (archCentre[0] * 0.82 + 0.45) * archStrength
+    look[1] += archCentre[1] * archStrength * 0.82
+    look[2] += archCentre[2] * archStrength * 0.5
+    target[0] += archCentre[0] * archStrength * 0.42
+    target[1] += archCentre[1] * archStrength * 0.3
+    target[2] += archStrength * 0.35
     camera.position.x += (target[0] - camera.position.x) * camEase
     camera.position.y += (target[1] - camera.position.y) * camEase
     camera.position.z += (target[2] - camera.position.z) * camEase

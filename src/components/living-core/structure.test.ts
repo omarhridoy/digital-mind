@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { blend, focus, frameMonitor, initialTier, slowerTier, tiers } from './settings'
 import { buildStructure, knots } from './structure'
 import { chapters, chapterAt, progressAt } from './chapters'
-import { terraces, shoots, crown } from './forms'
+import { architectCenter, terraces, shoots, crown } from './forms'
 import { approvedContent } from '../../content/approved'
 
 describe('Living Core presets', () => {
@@ -89,5 +89,21 @@ describe('Living Core presets', () => {
     expect(blend(home.depth, curiosity.depth, 1)).toBeCloseTo(curiosity.depth)
     expect(blend(home.depth, curiosity.depth, 0.5)).toBeLessThan(home.depth)
     expect(blend(home.depth, curiosity.depth, 0)).toBe(home.depth)
+  })
+})
+
+describe('Architect places', () => {
+  it('keeps a single approved stage at the origin', () => {
+    expect(architectCenter(0, 1)).toEqual([0, 0, 0])
+  })
+  it('separates stage centres along the arc with negative space', () => {
+    const centres = [0, 1, 2, 3].map((i) => architectCenter(i, 4))
+    for (let i = 1; i < centres.length; i++) {
+      const [ax, ay] = centres[i - 1]
+      const [bx, by] = centres[i]
+      expect(Math.hypot(bx - ax, by - ay)).toBeGreaterThan(1)
+      expect(bx).toBeGreaterThan(ax)
+      expect(by).toBeGreaterThan(ay)
+    }
   })
 })
