@@ -20,7 +20,7 @@ type Props = {
 }
 
 const options = { alpha: false, antialias: false, depth: false, stencil: false }
-const lens = { position: [0, 0.15, 4.7] as [number, number, number], fov: 52, near: 0.05, far: 30 }
+const lens = { position: [0, 0.15, 3.85] as [number, number, number], fov: 52, near: 0.05, far: 30 }
 
 // Pinned cinematic beats: reshape linear scroll progress so the journey
 // dwells at each chapter pose, travels decisively between poses, then
