@@ -6,7 +6,7 @@ test('the release hold covers documents and crawler policy', async ({ request, p
   expect(await robots.text()).toContain('Disallow: /')
   expect((await request.get('/sitemap.xml')).status()).toBe(404)
 
-  const response = await page.goto('/mind?view=list')
+  const response = await page.goto('/mind')
   expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow')
   expect(response?.headers()['x-content-type-options']).toBe('nosniff')
   expect(response?.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
@@ -22,18 +22,14 @@ test('the release hold covers documents and crawler policy', async ({ request, p
   await expect(page).toHaveTitle('The Digital Mind')
 })
 
-test('keyboard search and clearing a selection keep focus in Mind', async ({ page }) => {
-  await page.goto('/mind?view=list')
-  const input = page.getByRole('searchbox')
-  await input.fill('Curiosity')
-  await input.press('Enter')
-  await expect(page).toHaveURL(/q=Curiosity/)
-  await expect(input).toBeFocused()
-  await page.locator('.mind-list').getByRole('link', { name: 'Curiosity' }).press('Enter')
-  const detail = page.locator('.mind-detail')
-  await expect(detail.getByRole('heading', { name: 'Curiosity' })).toBeFocused()
-  await detail.getByRole('link', { name: 'Clear selection' }).press('Enter')
-  await expect(detail.getByRole('heading', { name: 'Follow a connection.' })).toBeFocused()
+test('keyboard node navigation keeps focus in Mind', async ({ page }) => {
+  await page.goto('/mind#mind-index')
+  const link = page.locator('#mind-index').getByRole('link', { name: /Curiosity/ })
+  await link.focus()
+  await link.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Curiosity' })).toBeVisible()
+  await page.getByRole('link', { name: /Back to Values/ }).press('Enter')
+  await expect(page).toHaveURL(/\/mind#mind-values$/)
 })
 
 test('mobile navigation closes on Escape and returns focus', async ({ page, isMobile }) => {

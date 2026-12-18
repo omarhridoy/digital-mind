@@ -4,19 +4,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { AdditiveBlending, Vector3, type Group } from 'three'
 import { tiers, type Tier } from '@/components/living-core/settings'
-import { regions, regionAnchor, type MindGraph, type Position } from '@/content/mind'
+import { regions, regionAnchor, type MindGraph, type Position, type Region } from '@/content/mind'
 import { buildBuffers, pointShaders, styleBuffers } from './graph-geometry'
-import type { CameraAction } from './graph-view'
 
 type Props = {
   graph: MindGraph
-  selected?: string
-  visible: string[]
+  focus: Region | 'all'
   tier: Tier
   stage: RefObject<HTMLDivElement | null>
   active: boolean
-  command: CameraAction
-  reset: number
   onSelect: (id: string) => void
   onFail: () => void
   onFirstFrame: () => void
@@ -24,10 +20,9 @@ type Props = {
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 const origin: Position = [0, 0.09, 0]
-const angleLimit = 0.57
 
 function Universe(props: Props) {
-  const { graph, tier, stage, selected, visible, active, command, reset } = props
+  const { graph, tier, stage, focus, active } = props
   const { camera, gl, size, invalidate } = useThree()
   const data = useMemo(() => buildBuffers(graph, tier), [graph, tier])
   const projection = useRef({
@@ -35,7 +30,6 @@ function Universe(props: Props) {
     target: new Vector3(),
     points: graph.nodes.map(() => ({ x: 0, y: 0, z: 0 })),
   })
-  const mask = useMemo(() => new Set(visible), [visible])
   const interaction = useRef(props)
   const hover = useRef<string>(undefined)
   const first = useRef(false)
@@ -50,7 +44,7 @@ function Universe(props: Props) {
     zoomGoal: 1,
     until: 0,
   })
-  const previous = useRef({ command: -1, reset: -1, selected: undefined as string | undefined })
+  const previous = useRef<{ focus: Region | 'all' }>({ focus: 'all' })
   const labels = useRef<{ region: HTMLElement[]; focus?: HTMLElement }>({ region: [] })
   const dust = useRef<Group>(null)
   const uniforms = useMemo(
@@ -90,39 +84,32 @@ function Universe(props: Props) {
   )
 
   useLayoutEffect(() => {
-    styleBuffers(data, graph, mask, selected, hover.current)
+    styleBuffers(data, graph, focus, hover.current)
     invalidate()
-  }, [data, graph, mask, selected, invalidate])
+  }, [data, graph, focus, invalidate])
 
   useLayoutEffect(() => {
+    // Scroll journey: camera travels to the focused cluster, or back to the
+    // whole mind for opening/index. Eased in useFrame; no orbit controls.
     const state = orbit.current
-    const before = previous.current
-    const chosen = graph.nodes.find((node) => node.id === selected)
-    if (before.selected !== selected) {
-      state.goal = chosen
-        ? [chosen.position[0] * 0.52, chosen.position[1] * 0.48, chosen.position[2] * 0.3]
-        : origin
-      state.zoomGoal = chosen ? 0.8 : 1
-      state.until = performance.now() + 1400
-    }
-    if (before.command !== -1 && (before.command !== command.key || before.reset !== reset)) {
-      if (command.action === 'reset' || before.reset !== reset) {
-        Object.assign(state, {
-          yaw: 0,
-          pitch: 0.025,
-          zoom: 1,
-          goal: origin,
-          zoomGoal: 1,
-          until: performance.now() + 1200,
-        })
+    if (previous.current.focus !== focus) {
+      if (focus === 'all') {
+        state.goal = origin
+        state.zoomGoal = 1
+        state.yaw = 0
+        state.pitch = 0.025
       } else {
-        state.zoomGoal = clamp(state.zoomGoal * (command.action === 'closer' ? 0.85 : 1.17), 0.6, 1.26)
-        state.until = performance.now() + 900
+        const anchor = regionAnchor(focus)
+        state.goal = [anchor[0] * 0.62, anchor[1] * 0.58, anchor[2] * 0.4]
+        state.zoomGoal = 0.66
+        state.yaw = anchor[0] > 0.5 ? -0.16 : anchor[0] < -0.5 ? 0.16 : 0
+        state.pitch = anchor[1] > 0.5 ? -0.06 : 0.08
       }
+      state.until = performance.now() + 1600
+      previous.current = { focus }
     }
-    previous.current = { command: command.key, reset, selected }
     invalidate()
-  }, [graph, selected, command, reset, invalidate])
+  }, [focus, invalidate])
 
   useEffect(() => {
     const element = gl.domElement
@@ -130,13 +117,7 @@ function Universe(props: Props) {
       if (id === hover.current) return
       hover.current = id
       element.style.cursor = id ? 'pointer' : ''
-      styleBuffers(
-        data,
-        graph,
-        new Set(interaction.current.visible),
-        interaction.current.selected,
-        id,
-      )
+      styleBuffers(data, graph, interaction.current.focus, id)
       invalidate()
     }
     function pick(event: PointerEvent) {
@@ -148,7 +129,7 @@ function Universe(props: Props) {
       let hit: string | undefined
       for (const [i, point] of projection.current.points.entries()) {
         const node = graph.nodes[i]
-        if (point.z < -1 || point.z > 1 || !interaction.current.visible.includes(node.id)) continue
+        if (point.z < -1 || point.z > 1) continue
         const distance = (point.x - x) ** 2 + (point.y - y) ** 2
         if (distance < best) {
           best = distance
@@ -170,28 +151,12 @@ function Universe(props: Props) {
       }
     }
     function move(event: PointerEvent) {
-      const input = tap.current
-      if (!input || input.id !== event.pointerId) {
-        if (event.pointerType === 'mouse') changeHover(pick(event))
-        return
-      }
-      if (!input.moved && Math.hypot(event.clientX - input.sx, event.clientY - input.sy) < 6) return
-      if (!input.moved) {
-        input.moved = true
-        element.setPointerCapture(event.pointerId)
-        changeHover()
-      }
-      const state = orbit.current
-      state.yaw = clamp(state.yaw - (event.clientX - input.x) * 0.006, -angleLimit, angleLimit)
-      if (event.pointerType !== 'touch')
-        state.pitch = clamp(state.pitch + (event.clientY - input.y) * 0.0045, -0.35, 0.35)
-      input.x = event.clientX
-      input.y = event.clientY
-      invalidate()
+      if (event.pointerType === 'mouse' && !tap.current) changeHover(pick(event))
     }
     function up(event: PointerEvent) {
       if (tap.current?.id !== event.pointerId) return
-      const target = tap.current.moved ? undefined : pick(event)
+      const moved = Math.hypot(event.clientX - tap.current.sx, event.clientY - tap.current.sy) > 8
+      const target = moved ? undefined : pick(event)
       tap.current = null
       if (target) interaction.current.onSelect(target)
     }
@@ -261,8 +226,7 @@ function Universe(props: Props) {
       point.y = (0.5 - v.y * 0.5) * height
       point.z = v.z
     }
-    const focus = hover.current ?? selected
-    const focused = graph.nodes.findIndex(({ id }) => id === focus)
+    const focused = graph.nodes.findIndex(({ id }) => id === hover.current)
     const boxes: { x: number; y: number; width: number }[] = []
     function label(el: HTMLElement, x: number, y: number, widthEstimate: number) {
       const hide =
@@ -292,7 +256,10 @@ function Universe(props: Props) {
     }
     for (const el of labels.current.region) {
       const region = regions.find((item) => item === el.dataset.region)!
-      if (!graph.nodes.some((node) => node.region === region && mask.has(node.id))) {
+      if (
+        !graph.nodes.some((node) => node.region === region) ||
+        (focus !== 'all' && region !== focus && region !== 'centre')
+      ) {
         el.setAttribute('hidden', '')
         continue
       }

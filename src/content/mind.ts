@@ -96,13 +96,11 @@ export function matchingNodes(graph: MindGraph, { domain, q }: Exploration) {
   })
 }
 
-export function mindHref({ node, domain, q, view }: Exploration = {}) {
-  const params = new URLSearchParams()
-  if (node) params.set('node', node)
-  if (domain) params.set('domain', domain)
-  if (q) params.set('q', q)
-  if (view) params.set('view', view)
-  return '/mind' + (params.size ? '?' + params : '')
+export function mindHref({ node, domain, view }: Exploration = {}) {
+  if (node) return '/mind/' + node
+  if (domain) return '/mind#mind-' + domain
+  if (view === 'list') return '/mind#mind-index'
+  return '/mind'
 }
 
 export function relatedNodes(graph: MindGraph, id?: string) {

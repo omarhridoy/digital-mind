@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage } from 'three'
-import { regionColor, type MindGraph } from '@/content/mind'
+import { regionColor, type MindGraph, type Region } from '@/content/mind'
 
 export const subdivisions = 14
 
@@ -167,10 +167,10 @@ export type Buffers = ReturnType<typeof buildBuffers>
 export function styleBuffers(
   buffers: Buffers,
   graph: MindGraph,
-  visible: Set<string>,
-  selected?: string,
+  focusRegion: Region | 'all' = 'all',
   hover?: string,
 ) {
+  const selected = hover
   const related = new Set(
     graph.edges.flatMap(({ from, to }) =>
       from === selected ? [to] : to === selected ? [from] : [],
@@ -191,7 +191,7 @@ export function styleBuffers(
     ),
   )
   graph.nodes.forEach(({ id, region }, i) => {
-    const dim = !visible.has(id)
+    const dim = focusRegion !== 'all' && region !== focusRegion && region !== 'centre' && id !== hover
     const focus = id === selected || id === hover
     const power = dim ? 0.024 : focus ? 1.35 : hoverRelated.has(id) ? 1.05 : !selected || related.has(id) ? 0.85 : secondHop.has(id) ? 0.42 : 0.2
     const ink = buffers.colors[i]
@@ -201,7 +201,12 @@ export function styleBuffers(
   buffers.links.forEach(([a, b], i) => {
     const from = graph.nodes[a].id
     const to = graph.nodes[b].id
-    const dim = !visible.has(from) || !visible.has(to)
+    const dim =
+      focusRegion !== 'all' &&
+      graph.nodes[a].region !== focusRegion &&
+      graph.nodes[b].region !== focusRegion &&
+      from !== hover &&
+      to !== hover
     const focus = from === selected || to === selected
     const hoverFocus = from === hover || to === hover
     const power = dim ? 0.018 : focus ? 0.72 : hoverFocus ? 0.62 : selected ? (secondHop.has(from) || secondHop.has(to) ? 0.18 : 0.06) : 0.27

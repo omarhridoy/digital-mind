@@ -2,11 +2,10 @@
 
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { initialTier, motionPreferenceKey, type Tier } from '@/components/living-core/settings'
-import { regions, regionColor, regionLabel, type MindGraph } from '@/content/mind'
+import { regions, regionColor, regionLabel, type MindGraph, type Region } from '@/content/mind'
 
 const Renderer = lazy(() => import('./graph-renderer'))
 type Mode = Tier | 'waiting' | 'unavailable' | 'static' | 'reduced'
-export type CameraAction = { key: number; action: 'closer' | 'farther' | 'reset' }
 
 class GraphBoundary extends Component<{ children: ReactNode; onFail: () => void }> {
   state = { failed: false }
@@ -23,19 +22,11 @@ class GraphBoundary extends Component<{ children: ReactNode; onFail: () => void 
 
 export function GraphView({
   graph,
-  selected,
-  visible,
-  reset,
-  command,
-  onReady,
+  focus,
   onSelect,
 }: {
   graph: MindGraph
-  selected?: string
-  visible: string[]
-  reset: number
-  command: CameraAction
-  onReady: (ready: boolean) => void
+  focus: Region | 'all'
   onSelect: (id: string) => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -93,11 +84,6 @@ export function GraphView({
     }
   }, [])
 
-  useEffect(() => {
-    onReady(live)
-    return () => onReady(false)
-  }, [live, onReady])
-
   function fail() {
     setReady(false)
     setMode('unavailable')
@@ -111,13 +97,10 @@ export function GraphView({
             <Suspense fallback={null}>
               <Renderer
                 graph={graph}
-                selected={selected}
-                visible={visible}
+                focus={focus}
                 tier={mode}
                 stage={stage}
                 active={active}
-                command={command}
-                reset={reset}
                 onSelect={onSelect}
                 onFail={fail}
                 onFirstFrame={() => setReady(true)}
@@ -146,8 +129,8 @@ export function GraphView({
         (mode === 'unavailable' || mode === 'static' || mode === 'reduced') && (
           <p className="mind-graph-status" role="status">
             {mode === 'unavailable'
-              ? 'The 3D view is unavailable. Browse the network in List View.'
-              : 'Motion is paused. Browse the network in List View.'}
+              ? 'The 3D view is unavailable. Every node is listed in the index below.'
+              : 'Motion is paused. Every node is listed in the index below.'}
           </p>
         )
       )}

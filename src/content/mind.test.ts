@@ -113,7 +113,7 @@ describe('Mind exploration state', () => {
     })
     expect(readExploration({ node: node.id }, graph).unavailable).toBe(true)
     expect(readExploration({ q: 'a'.repeat(120) }, graph).q).toHaveLength(100)
-    expect(mindHref({ node: 'curiosity', view: 'list' })).toBe('/mind?node=curiosity&view=list')
+    expect(mindHref({ node: 'curiosity', view: 'list' })).toBe('/mind/curiosity')
     expect(mindHref()).toBe('/mind')
   })
 

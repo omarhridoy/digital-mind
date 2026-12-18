@@ -69,14 +69,15 @@ test('work has an honest empty public state when no project is approved', async 
 })
 
 test('mind is directly accessible with linked HTML details', async ({ page }, testInfo) => {
-  await page.goto('/mind?view=list&node=curiosity')
+  await page.goto('/mind')
   await expect(page.getByRole('heading', { level: 1, name: 'Explore My Mind.' })).toBeVisible()
-  await expect(page.locator('.mind-detail h2')).toHaveText('Curiosity')
+  await expect(page.getByRole('navigation', { name: 'Mind journey' })).toBeAttached()
+  await page.goto('/mind/curiosity')
+  await expect(page.getByRole('heading', { level: 1, name: 'Curiosity' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Read the chapter' })).toHaveAttribute(
     'href',
     '/#curiosity',
   )
-  await expect(page.getByRole('navigation', { name: 'Filter by domain' })).toBeVisible()
   await expectNoHorizontalOverflow(page)
   await page.screenshot({ path: screenshotName(testInfo, 'mind'), fullPage: true })
 })
