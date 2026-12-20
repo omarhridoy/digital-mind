@@ -1,6 +1,6 @@
 # PROGRESS.md — Digital Mind build ledger
 
-Last updated: 18 December 2026
+Last updated: 20 December 2026
 
 **Phases 00–04 approved. Phase 05 visual design and user experience approved. Phases 06–08 implementation and UX approved.**
 
@@ -224,6 +224,25 @@ Queue item 7 is this section. Its local commit follows item 6; remote
 status is whatever the branch head shows when read — this ledger does
 not claim a push it cannot see.
 
+## Hybrid World branch (20 December 2026)
+
+Omar approved exploring a hybrid 3D-portfolio direction on a branch rather
+than as a separate project: Bruno Simon-style playfulness, audience routing
+(Recruiter / Builder / Explorer) and Digital Mind's neural-world identity,
+with a fast conventional path to work, recruiter view and contact.
+
+Before branching, remote `phase-09b2-prototype` (head `db96c59`) was audited
+against the local clone by Git blob SHA across every directory: all 161
+tracked files identical, 0 missing, 0 extra, 0 mismatched. That closes the
+earlier partial re-audit (46 of 149 text files before a rate limit).
+
+Branch `hybrid-world-prototype` was created from `phase-09b2-prototype`.
+The first-slice plan is `docs/hybrid-world-first-slice.md`: a parallel
+`/world` route with a neural-city hub, three project districts, audience
+modes, click-to-travel camera, HTML panels and one playful interaction.
+Homepage, `/mind`, `/work` and `/recruiter` stay untouched until Omar judges
+the slice. No merge or deploy without his explicit go-ahead.
+
 ### Open Omar decisions
 
 - Homepage visual verdict on the vision rebuild (Explore My Mind
@@ -241,3 +260,6 @@ not claim a push it cannot see.
   go-ahead.
 - Local follow-ups from his machine: regenerate binary stills, e2e
   rerun result there, mobile hero check on a physical device.
+- Hybrid World: after the first `/world` slice is built, whether the
+  neural-city world becomes the homepage or stays a companion experience,
+  and whether free movement is worth adding after click-to-travel.
