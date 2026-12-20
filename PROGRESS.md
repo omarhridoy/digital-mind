@@ -238,10 +238,13 @@ earlier partial re-audit (46 of 149 text files before a rate limit).
 
 Branch `hybrid-world-prototype` was created from `phase-09b2-prototype`.
 The first-slice plan is `docs/hybrid-world-first-slice.md`: a parallel
-`/world` route with a neural-city hub, three project districts, audience
-modes, click-to-travel camera, HTML panels and one playful interaction.
-Homepage, `/mind`, `/work` and `/recruiter` stay untouched until Omar judges
-the slice. No merge or deploy without his explicit go-ahead.
+`/world` route. Omar then confirmed the five plan decisions: click-to-travel
+first (avatar-ready layout), mode-picker overlay with the world visible
+behind it, a neural archipelago of Alongside/Rupo/Territory project islands,
+a light story layer in the world with the full chapters staying cinematic,
+and signal-pulse/memory-spark play plus one working Territory hex-claim
+mini-demo. Homepage, `/mind`, `/work` and `/recruiter` stay untouched until
+Omar judges the slice. No merge or deploy without his explicit go-ahead.
 
 ### Open Omar decisions
 
