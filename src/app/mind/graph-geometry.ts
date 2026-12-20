@@ -170,7 +170,17 @@ export function styleBuffers(
   focusRegion: Region | 'all' = 'all',
   hover?: string,
   highlight?: ReadonlySet<string>,
+  // Continuous scroll emphasis (0..1 per stop kind). When present it
+  // replaces the discrete focus dimming so clusters fade in and out as
+  // the camera travels between them.
+  weights?: Partial<Record<Region | 'all', number>>,
 ) {
+  const litFactor = (region: Region) =>
+    weights
+      ? Math.max(weights.all ?? 0, weights[region] ?? 0, region === 'centre' ? 1 : 0)
+      : focusRegion === 'all' || region === focusRegion || region === 'centre'
+        ? 1
+        : 0
   const lit = highlight && highlight.size ? highlight : undefined
   const selected = hover
   const related = new Set(
@@ -193,23 +203,21 @@ export function styleBuffers(
     ),
   )
   graph.nodes.forEach(({ id, region }, i) => {
-    const dim = focusRegion !== 'all' && region !== focusRegion && region !== 'centre' && id !== hover
     const focus = id === selected || id === hover
+    const emphasis = id === hover ? 1 : litFactor(region)
     const power = lit
       ? lit.has(id)
         ? 1.4
         : 0.14
-      : dim
-        ? 0.024
-        : focus
-          ? 1.35
-          : hoverRelated.has(id)
-            ? 1.05
-            : !selected || related.has(id)
-              ? 0.85
-              : secondHop.has(id)
-                ? 0.42
-                : 0.2
+      : focus
+        ? 1.35
+        : hoverRelated.has(id)
+          ? 1.05
+          : !selected || related.has(id)
+            ? 0.024 + (0.85 - 0.024) * emphasis
+            : secondHop.has(id)
+              ? 0.42
+              : 0.2
     const ink = buffers.colors[i]
     buffers.tint.setXYZ(i, ink.r * power, ink.g * power, ink.b * power)
     buffers.diameter.setX(i, region === 'centre' ? 69 : focus || lit?.has(id) ? 48 : 32)
@@ -217,12 +225,10 @@ export function styleBuffers(
   buffers.links.forEach(([a, b], i) => {
     const from = graph.nodes[a].id
     const to = graph.nodes[b].id
-    const dim =
-      focusRegion !== 'all' &&
-      graph.nodes[a].region !== focusRegion &&
-      graph.nodes[b].region !== focusRegion &&
-      from !== hover &&
-      to !== hover
+    const emphasis =
+      from === hover || to === hover
+        ? 1
+        : Math.max(litFactor(graph.nodes[a].region), litFactor(graph.nodes[b].region))
     const focus = from === selected || to === selected
     const hoverFocus = from === hover || to === hover
     const power = lit
@@ -231,17 +237,15 @@ export function styleBuffers(
         : lit.has(from) || lit.has(to)
           ? 0.4
           : 0.04
-      : dim
-        ? 0.018
-        : focus
-          ? 0.72
-          : hoverFocus
-            ? 0.62
-            : selected
-              ? secondHop.has(from) || secondHop.has(to)
-                ? 0.18
-                : 0.06
-              : 0.27
+      : focus
+        ? 0.72
+        : hoverFocus
+          ? 0.62
+          : selected
+            ? secondHop.has(from) || secondHop.has(to)
+              ? 0.18
+              : 0.06
+            : 0.018 + (0.27 - 0.018) * emphasis
     const color = buffers.colors[focus && from === selected ? b : a]
     for (let j = 0; j < subdivisions * 2; j++) {
       buffers.edgeTint.setXYZ(

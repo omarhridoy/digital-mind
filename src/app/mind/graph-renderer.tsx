@@ -2,14 +2,22 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { AdditiveBlending, Vector3, type Group } from 'three'
+import { AdditiveBlending, Vector2, Vector3, type Group } from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { CopyShader } from 'three/addons/shaders/CopyShader.js'
 import { tiers, type Tier } from '@/components/living-core/settings'
-import { regions, regionAnchor, type MindGraph, type Position, type Region } from '@/content/mind'
+import { regions, regionAnchor, type MindGraph, type Region } from '@/content/mind'
 import { buildBuffers, pointShaders, styleBuffers } from './graph-geometry'
+import { scrubJourney, type JourneyPose, type JourneyStop } from './scroll'
 
 type Props = {
   graph: MindGraph
   focus: Region | 'all'
+  progress: RefObject<number>
+  stops: readonly JourneyStop[]
   highlight?: ReadonlySet<string>
   tier: Tier
   stage: RefObject<HTMLDivElement | null>
@@ -20,11 +28,31 @@ type Props = {
 }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
-const origin: Position = [0, 0.09, 0]
 
 function Universe(props: Props) {
-  const { graph, tier, stage, focus, highlight, active } = props
-  const { camera, gl, size, invalidate } = useThree()
+  const { graph, tier, stage, highlight, active } = props
+  const { camera, gl, scene, size, invalidate } = useThree()
+  // Same subtle bloom as the homepage Living Core, tuned a step dimmer:
+  // only the brightest knots bleed into the near-black. Medium/high
+  // tiers only; low skips post-processing to protect weak GPUs. The
+  // bloom pass works at half resolution internally.
+  const composer = useMemo(() => {
+    if (tier === 'low') return null
+    // Unlike the homepage canvas this one is transparent over the CSS
+    // stage gradients, so clear alpha stays 0 and a copy pass presents
+    // the composited buffer (base + bloom) with its alpha intact.
+    gl.setClearColor(0x000000, 0)
+    const fx = new EffectComposer(gl)
+    fx.addPass(new RenderPass(scene, camera, null, null, 0))
+    fx.addPass(new UnrealBloomPass(new Vector2(640, 360), 0.3, 0.5, 0.35))
+    fx.addPass(new ShaderPass(CopyShader))
+    return fx
+  }, [gl, scene, camera, tier])
+  useEffect(() => () => composer?.dispose(), [composer])
+  const composerSize = useRef('')
+  useEffect(() => {
+    stage.current?.setAttribute('data-bloom', composer ? 'on' : 'off')
+  }, [composer, stage])
   const data = useMemo(() => buildBuffers(graph, tier), [graph, tier])
   const projection = useRef({
     vector: new Vector3(),
@@ -34,18 +62,11 @@ function Universe(props: Props) {
   const interaction = useRef(props)
   const hover = useRef<string>(undefined)
   const first = useRef(false)
-  const orbit = useRef({
-    yaw: 0,
-    pitch: 0.025,
-    zoom: 1,
-    x: 0,
-    y: 0.09,
-    z: 0,
-    goal: origin,
-    zoomGoal: 1,
-    until: 0,
-  })
-  const previous = useRef<{ focus: Region | 'all' }>({ focus: 'all' })
+  // Damped camera state chasing the scroll-scrubbed pose. Starts at the
+  // scrubbed pose itself so deep links land composed, not gliding in.
+  const orbit = useRef<JourneyPose | null>(null)
+  orbit.current ??= scrubJourney(props.stops, props.progress.current).pose
+  const styledKey = useRef('')
   const labels = useRef<{ region: HTMLElement[]; focus?: HTMLElement }>({ region: [] })
   const dust = useRef<Group>(null)
   const uniforms = useMemo(
@@ -85,32 +106,10 @@ function Universe(props: Props) {
   )
 
   useLayoutEffect(() => {
-    styleBuffers(data, graph, focus, hover.current, highlight)
+    // Highlight changes restyle in useFrame; just wake the demand loop.
+    styledKey.current = ''
     invalidate()
-  }, [data, graph, focus, highlight, invalidate])
-
-  useLayoutEffect(() => {
-    // Scroll journey: camera travels to the focused cluster, or back to the
-    // whole mind for opening/index. Eased in useFrame; no orbit controls.
-    const state = orbit.current
-    if (previous.current.focus !== focus) {
-      if (focus === 'all') {
-        state.goal = origin
-        state.zoomGoal = 1
-        state.yaw = 0
-        state.pitch = 0.025
-      } else {
-        const anchor = regionAnchor(focus)
-        state.goal = [anchor[0] * 0.62, anchor[1] * 0.58, anchor[2] * 0.4]
-        state.zoomGoal = 0.66
-        state.yaw = anchor[0] > 0.5 ? -0.16 : anchor[0] < -0.5 ? 0.16 : 0
-        state.pitch = anchor[1] > 0.5 ? -0.06 : 0.08
-      }
-      state.until = performance.now() + 1600
-      previous.current = { focus }
-    }
-    invalidate()
-  }, [focus, invalidate])
+  }, [data, graph, highlight, invalidate])
 
   useEffect(() => {
     const element = gl.domElement
@@ -118,7 +117,19 @@ function Universe(props: Props) {
       if (id === hover.current) return
       hover.current = id
       element.style.cursor = id ? 'pointer' : ''
-      styleBuffers(data, graph, interaction.current.focus, id, interaction.current.highlight)
+      const { weights } = scrubJourney(
+        interaction.current.stops,
+        interaction.current.progress.current,
+      )
+      styleBuffers(
+        data,
+        graph,
+        interaction.current.focus,
+        id,
+        interaction.current.highlight,
+        weights,
+      )
+      styledKey.current = ''
       invalidate()
     }
     function pick(event: PointerEvent) {
@@ -191,15 +202,34 @@ function Universe(props: Props) {
   useFrame(({ scene }, delta) => {
     const host = stage.current
     if (!active || !host) return
-    const state = orbit.current
+    const state = orbit.current!
     const { target, vector, points } = projection.current
     clock.current += Math.min(delta, 0.05)
     const t = clock.current
+    // Scroll scrubs the target pose continuously (reversible, like the
+    // homepage chapters); light damping only smooths hash jumps and
+    // fast flicks so they glide instead of snapping.
+    const scrubbed = scrubJourney(interaction.current.stops, interaction.current.progress.current)
     const blend = 1 - Math.exp(-2.6 * Math.min(delta, 0.05))
-    state.x += (state.goal[0] - state.x) * blend
-    state.y += (state.goal[1] - state.y) * blend
-    state.z += (state.goal[2] - state.z) * blend
-    state.zoom += (state.zoomGoal - state.zoom) * blend
+    state.x += (scrubbed.pose.x - state.x) * blend
+    state.y += (scrubbed.pose.y - state.y) * blend
+    state.z += (scrubbed.pose.z - state.z) * blend
+    state.zoom += (scrubbed.pose.zoom - state.zoom) * blend
+    state.yaw += (scrubbed.pose.yaw - state.yaw) * blend
+    state.pitch += (scrubbed.pose.pitch - state.pitch) * blend
+    const key = `${Math.round(interaction.current.progress.current * 400)}:${hover.current ?? ''}`
+    if (key !== styledKey.current) {
+      styledKey.current = key
+      host.setAttribute('data-progress', interaction.current.progress.current.toFixed(3))
+      styleBuffers(
+        data,
+        graph,
+        interaction.current.focus,
+        hover.current,
+        interaction.current.highlight,
+        scrubbed.weights,
+      )
+    }
     if (dust.current) {
       dust.current.rotation.y = Math.sin(t * 0.021) * 0.05
       dust.current.rotation.x = Math.cos(t * 0.017) * 0.02
@@ -257,13 +287,14 @@ function Universe(props: Props) {
     }
     for (const el of labels.current.region) {
       const region = regions.find((item) => item === el.dataset.region)!
-      if (
-        !graph.nodes.some((node) => node.region === region) ||
-        (focus !== 'all' && region !== focus && region !== 'centre')
-      ) {
+      // Labels cross-fade with cluster emphasis as the camera travels.
+      const emphasis =
+        region === 'centre' ? 1 : Math.max(scrubbed.weights.all ?? 0, scrubbed.weights[region] ?? 0)
+      if (!graph.nodes.some((node) => node.region === region) || emphasis < 0.3) {
         el.setAttribute('hidden', '')
         continue
       }
+      el.style.setProperty('opacity', String(clamp((emphasis - 0.3) / 0.55, 0, 1)))
       const v = vector.set(...regionAnchor(region)).project(camera)
       const x = (v.x * 0.5 + 0.5) * width
       const y = (0.5 - v.y * 0.5) * height
@@ -277,7 +308,17 @@ function Universe(props: Props) {
       )
     }
     try {
-      gl.render(scene, camera)
+      if (composer) {
+        const key = `${size.width}x${size.height}@${gl.getPixelRatio()}`
+        if (composerSize.current !== key) {
+          composerSize.current = key
+          composer.setPixelRatio(Math.min(gl.getPixelRatio(), 1.25))
+          composer.setSize(size.width, size.height)
+        }
+        composer.render()
+      } else {
+        gl.render(scene, camera)
+      }
     } catch {
       interaction.current.onFail()
       return
@@ -295,24 +336,24 @@ function Universe(props: Props) {
   return (
     <>
       <group ref={dust}>
-      <points geometry={data.field}>
-        <pointsMaterial
-          vertexColors
-          size={0.028}
-          transparent
-          depthWrite={false}
-          blending={AdditiveBlending}
-        />
-      </points>
-      <lineSegments geometry={data.core}>
-        <lineBasicMaterial
-          vertexColors
-          transparent
-          depthWrite={false}
-          blending={AdditiveBlending}
-          opacity={0.71}
-        />
-      </lineSegments>
+        <points geometry={data.field}>
+          <pointsMaterial
+            vertexColors
+            size={0.028}
+            transparent
+            depthWrite={false}
+            blending={AdditiveBlending}
+          />
+        </points>
+        <lineSegments geometry={data.core}>
+          <lineBasicMaterial
+            vertexColors
+            transparent
+            depthWrite={false}
+            blending={AdditiveBlending}
+            opacity={0.71}
+          />
+        </lineSegments>
       </group>
       <lineSegments geometry={data.edges}>
         <lineBasicMaterial

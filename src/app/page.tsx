@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getSiteContent } from '@/content'
 import { chronological, contactHref, month } from '@/content/career'
 import { ArchitectClusters } from '@/components/architect-clusters'
+import { CreatorGallery } from '@/components/creator-gallery'
 import { getHomeStory } from '@/content/home-story'
 import { isStoryChapter, orderMemories } from '@/content/story'
 import { ProjectCard } from '@/components/project-card'
@@ -188,7 +189,9 @@ export default async function HomePage() {
                           period:
                             month(role.start) +
                             ' – ' +
-                            (role.end === 'unconfirmed' || role.end === 'present' ? 'present' : month(role.end)),
+                            (role.end === 'unconfirmed' || role.end === 'present'
+                              ? 'present'
+                              : month(role.end)),
                           statements: role.statements.map((item) => item.text),
                         }))}
                     />
@@ -200,21 +203,47 @@ export default async function HomePage() {
                     </Link>
                   )}
                   {id === 'creations' && projects.length > 0 && (
-                    <ul className="creator-gallery" aria-label="Featured projects">
-                      {projects.map((project) => (
-                        <li key={project.id}>
-                          <Link href={'/work/' + project.slug} prefetch={false}>
-                            <span className="creator-theme">{project.theme}</span>
-                            <strong>{project.title}</strong>
-                            <span className="creator-summary">{project.summary}</span>
-                            <span className="creator-concept">
-                              {project.caseStudy ? project.caseStudy.category : project.concept}
-                              <span aria-hidden="true"> ↗</span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
+                    <CreatorGallery
+                      projects={projects.map((project) => ({
+                        id: project.id,
+                        slug: project.slug,
+                        title: project.title,
+                        theme: project.theme,
+                        summary: project.summary,
+                        concept: project.caseStudy ? project.caseStudy.category : project.concept,
+                        variant:
+                          project.caseStudy?.preview?.variant ??
+                          (project.id === 'rupo'
+                            ? 'timeline'
+                            : project.id === 'territory'
+                              ? 'map'
+                              : 'care'),
+                        architectureTitle: project.caseStudy
+                          ? project.caseStudy.architecture.title
+                          : 'Concept structure',
+                        nodes: project.caseStudy
+                          ? project.caseStudy.architecture.steps.map((step) => ({
+                              label: step.label,
+                              boundary: step.boundary,
+                              detail: step.detail,
+                            }))
+                          : [
+                              { label: project.theme, detail: project.summary },
+                              {
+                                label: project.concept,
+                                detail:
+                                  project.title +
+                                  ' is organised around its ' +
+                                  project.concept.toLowerCase() +
+                                  '.',
+                              },
+                              {
+                                label: 'Case study',
+                                detail: 'More detail lives in the case study.',
+                              },
+                            ],
+                      }))}
+                    />
                   )}
                   <div className="chapter-actions">
                     {next && (

@@ -1,8 +1,18 @@
 'use client'
 
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { initialTier, motionPreferenceKey, type Tier } from '@/components/living-core/settings'
 import { regions, regionColor, regionLabel, type MindGraph, type Region } from '@/content/mind'
+import type { JourneyStop } from './scroll'
 
 const Renderer = lazy(() => import('./graph-renderer'))
 type Mode = Tier | 'waiting' | 'unavailable' | 'static' | 'reduced'
@@ -23,11 +33,15 @@ class GraphBoundary extends Component<{ children: ReactNode; onFail: () => void 
 export function GraphView({
   graph,
   focus,
+  progress,
+  stops,
   highlight,
   onSelect,
 }: {
   graph: MindGraph
   focus: Region | 'all'
+  progress: RefObject<number>
+  stops: readonly JourneyStop[]
   highlight?: ReadonlySet<string>
   onSelect: (id: string) => void
 }) {
@@ -100,6 +114,8 @@ export function GraphView({
               <Renderer
                 graph={graph}
                 focus={focus}
+                progress={progress}
+                stops={stops}
                 highlight={highlight}
                 tier={mode}
                 stage={stage}
@@ -128,14 +144,12 @@ export function GraphView({
           ))}
         <span className="mind-space-label mind-space-focus" data-point="focus" hidden />
       </div>
-      {!live && (
-        (mode === 'unavailable' || mode === 'static' || mode === 'reduced') && (
-          <p className="mind-graph-status" role="status">
-            {mode === 'unavailable'
-              ? 'The 3D view is unavailable. Every node is listed in the index below.'
-              : 'Motion is paused. Every node is listed in the index below.'}
-          </p>
-        )
+      {!live && (mode === 'unavailable' || mode === 'static' || mode === 'reduced') && (
+        <p className="mind-graph-status" role="status">
+          {mode === 'unavailable'
+            ? 'The 3D view is unavailable. Every node is listed in the index below.'
+            : 'Motion is paused. Every node is listed in the index below.'}
+        </p>
       )}
     </div>
   )
