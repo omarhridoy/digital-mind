@@ -263,6 +263,29 @@ Omar judges the slice. No merge or deploy without his explicit go-ahead.
   go-ahead.
 - Local follow-ups from his machine: regenerate binary stills, e2e
   rerun result there, mobile hero check on a physical device.
-- Hybrid World: after the first `/world` slice is built, whether the
-  neural-city world becomes the homepage or stays a companion experience,
-  and whether free movement is worth adding after click-to-travel.
+- Hybrid World: whether the neural archipelago becomes the homepage or
+  stays a companion experience, whether click-to-travel is playful enough
+  or free movement is worth its cost, and whether the Territory demo earns
+  Rupo/Alongside demos next.
+
+### Hybrid World first slice built (20 December 2026)
+
+Omar authorised building the slice. `/world` now exists as a parallel,
+unlinked route: mode-picker overlay (Recruiter / Builder / Explorer plus
+fast exit, direct mode URLs, remembered mode), a procedural neural
+archipelago around the Living Core (Alongside care ring, Rupo timeline
+ribbon, Territory hex neighbourhood in local preview), click-to-travel
+camera, signal pulse, one memory spark per island, a deterministic
+Territory hex-claim mini-demo with rival pushback, score and reset, a
+guided Recruiter tour, and a designed static fallback for reduced motion
+or unavailable WebGL. Panels read only from `getSiteContent()`; island
+geometry is assigned by content order, so production (no approved
+projects) renders the archipelago with islands held for review and no
+local-preview copy. Verified: `npm run check` (115 unit tests),
+`npm run build`, production world e2e (10 passed, 8 preview-only skipped)
+and dev-preview world e2e (16 passed, 2 production-only skipped), plus a
+production bundle scan finding no local-preview summaries, concepts,
+themes or role line. Screenshots were software-rendered (SwiftShader, low
+tier); look, brightness and feel on a real GPU are Omar's call. Next
+decision is his verdict on the slice before any homepage integration,
+free movement, or further demos.
