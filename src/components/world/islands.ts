@@ -36,41 +36,51 @@ export type IslandSlot = {
   spark: readonly [number, number, number]
 }
 
+// Foreground arc: the Core floats elevated at the back centre and the three
+// islands sit in front of it — ring and hex flanking, ribbon centre-front —
+// so no island hides behind the Core in overview or picker states.
 export const islandSlots: readonly IslandSlot[] = [
   {
     variant: 'ring',
-    position: [-4.7, 0.05, 0.3],
-    camera: [-4.5, 2.7, 5.6],
-    look: [-4.7, 0.4, 0.3],
+    position: [-4.85, -0.35, 0.75],
+    camera: [-6.3, 3.0, 6.9],
+    look: [-4.85, 0.05, 0.75],
     accent: '#e8b76b',
     spark: [1.15, 0.85, 0.7],
   },
   {
     variant: 'ribbon',
-    position: [-1.1, 0.5, -5.7],
-    camera: [-0.9, 3.3, -0.2],
-    look: [-1.1, 0.85, -5.7],
+    position: [0, -0.8, 3.0],
+    camera: [0.2, 2.9, 10.8],
+    look: [0, -0.2, 3.0],
     accent: '#76dbff',
     spark: [-1.3, 1.15, 0.5],
   },
   {
     variant: 'hex',
-    position: [4.7, 0.05, 0.3],
-    camera: [4.5, 3.0, 5.6],
-    look: [4.7, 0.35, 0.3],
+    position: [4.85, -0.35, 0.75],
+    camera: [6.3, 3.2, 6.7],
+    look: [4.85, -0.05, 0.75],
     accent: '#9fe8c1',
     spark: [-1.2, 0.8, 0.85],
   },
 ]
 
 export const overviewPose = {
-  camera: [0, 3.2, 9.8] as const,
-  look: [0, 0.15, -1.5] as const,
+  camera: [0, 5.0, 12.4] as const,
+  look: [0, 0.35, -0.7] as const,
+}
+
+/** Picker pose: a touch further back and looking higher, so the archipelago
+    sits in the clear band between the headline and the mode cards. */
+export const pickerPose = {
+  camera: [-1.3, 5.3, 13.6] as const,
+  look: [-1.3, 0.4, -0.7] as const,
 }
 
 export const corePose = {
-  camera: [0, 3.0, 5.4] as const,
-  look: [0, 2.0, -0.9] as const,
+  camera: [0, 3.6, 4.8] as const,
+  look: [0, 2.5, -2.2] as const,
 }
 
 export function slotFor(index: number): IslandSlot {

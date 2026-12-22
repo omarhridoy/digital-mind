@@ -47,6 +47,26 @@ test('reduced motion gets the static archipelago with working controls', async (
   await expect(page.locator('.world-index')).toBeVisible()
 })
 
+test('bottom HUD fits inside the viewport without overlap', async ({ page }) => {
+  await page.goto('/world?mode=explorer')
+  const viewport = page.viewportSize()!
+  const islands = await page.locator('.world-islands').boundingBox()
+  const motion = await page.locator('.world-motion-switch').boundingBox()
+  expect(islands).not.toBeNull()
+  expect(motion).not.toBeNull()
+  for (const box of [islands!, motion!]) {
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1)
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1)
+  }
+  const overlap =
+    islands!.x < motion!.x + motion!.width &&
+    motion!.x < islands!.x + islands!.width &&
+    islands!.y < motion!.y + motion!.height &&
+    motion!.y < islands!.y + islands!.height
+  expect(overlap).toBe(false)
+})
+
 test('no horizontal overflow', async ({ page }) => {
   await page.goto('/world?mode=explorer')
   const overflow = await page.evaluate(

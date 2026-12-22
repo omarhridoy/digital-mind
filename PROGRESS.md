@@ -289,3 +289,31 @@ themes or role line. Screenshots were software-rendered (SwiftShader, low
 tier); look, brightness and feel on a real GPU are Omar's call. Next
 decision is his verdict on the slice before any homepage integration,
 free movement, or further demos.
+
+### Hybrid World composition polish (21 December 2026)
+
+Omar chose polishing the composition before further demos, avatar work or
+homepage integration. The archipelago is now a foreground arc — Living Core
+elevated at the back centre, Alongside and Territory flanking, Rupo
+centre-front — so no island hides behind the Core in overview or picker
+states; Rupo's pathway bows sideways instead of projecting as a vertical
+line. The picker is headline-top / cards-bottom with the world in the clear
+middle band and a contrast veil behind the text only. The stage height now
+accounts for the header and the local-preview ribbon, so the bottom island
+selector, tour bar and Pause motion switch fit inside the viewport without
+clipping or overlap (covered by a new e2e assertion); the identity block
+has a veil pill for focused views, panel height is tied to the stage, and
+narrow viewports pull the camera back by aspect so the whole arc stays in
+frame. The static fallback mirrors the new layout. Verified:
+`npm run check` (116 unit tests), `npm run build`, production world e2e
+(12 passed, 8 preview-only skipped), dev-preview world e2e (18 passed,
+2 production-only skipped), production bundle scan clean of local-preview
+copy, and desktop/mobile screenshots inspected across picker, overview,
+each island focus, recruiter tour and static fallback. Screenshots remain
+software-rendered (SwiftShader, low tier, no bloom); brightness and feel
+on a real GPU are Omar's call. Remaining limits: on phones the picker is
+still card-dominated (Core visible in the band, islands glowing through
+translucent cards), Rupo looms in the foreground of Alongside/Territory
+focus views, and 3D island clicking on touch is still device-unverified.
+No merge, deploy or navigation change; next step is Omar's verdict before
+Rupo/Alongside demos, free movement or homepage integration.

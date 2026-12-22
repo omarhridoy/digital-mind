@@ -348,6 +348,7 @@ export function WorldExperience(props: WorldExperienceProps) {
                   tier={quality}
                   active={active}
                   focus={focus}
+                  picker={picker}
                   hovered={hovered}
                   islandCount={islands.length}
                   sparks={sparks}

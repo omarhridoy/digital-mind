@@ -16,7 +16,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { frameMonitor, tiers, type Tier } from '@/components/living-core/settings'
-import { corePose, islandSlots, overviewPose, type IslandSlot } from './islands'
+import { corePose, islandSlots, overviewPose, pickerPose, type IslandSlot } from './islands'
 import { cellPosition, type DemoState } from './territory-demo'
 
 export type OrbitState = { azimuth: number; polar: number; dragDistance: number }
@@ -26,6 +26,8 @@ type SceneProps = {
   active: boolean
   /** Index of the focused island, -1 for overview, -2 for the Core. */
   focus: number
+  /** Picker overlay is up: use the picker camera pose. */
+  picker: boolean
   hovered: number | null
   islandCount: number
   sparks: readonly boolean[]
@@ -41,7 +43,7 @@ type SceneProps = {
   onFail: () => void
 }
 
-const CORE: [number, number, number] = [0, 2.15, -0.9]
+const CORE: [number, number, number] = [0, 2.6, -2.3]
 
 function seededRandom(seed: number) {
   let value = seed
@@ -132,7 +134,7 @@ function LivingCore({ tier, focused }: { tier: Tier; focused: boolean }) {
     const t = clock.elapsedTime
     core.rotation.y += delta * 0.07
     core.rotation.x = Math.sin(t * 0.22) * 0.06
-    const breathe = (focused ? 1.42 : 1.28) * (1 + Math.sin(t * 0.9) * 0.018)
+    const breathe = (focused ? 1.34 : 1.22) * (1 + Math.sin(t * 0.9) * 0.018)
     core.scale.setScalar(core.scale.x + (breathe - core.scale.x) * Math.min(1, delta * 3))
   })
 
@@ -177,6 +179,9 @@ function pathwayCurve(slot: IslandSlot) {
   const to = new Vector3(slot.position[0], slot.position[1] + 0.25, slot.position[2])
   const mid = from.clone().lerp(to, 0.5)
   mid.y += 0.85
+  // The centre-front island would project as a straight vertical line;
+  // bow its pathway sideways so it reads as a bridge, not a plumb line.
+  if (slot.variant === 'ribbon') mid.x += 1.0
   return new QuadraticBezierCurve3(from, mid, to)
 }
 
@@ -520,7 +525,9 @@ function Rig(props: SceneProps) {
         ? islandSlots[props.focus]
         : props.focus === -2
           ? { camera: corePose.camera, look: corePose.look }
-          : overviewPose
+          : props.picker
+            ? pickerPose
+            : overviewPose
     const look = new Vector3(...pose.look)
     // Keep the focused island clear of the panel: left of it on desktop,
     // above the bottom sheet on mobile.
@@ -528,8 +535,21 @@ function Rig(props: SceneProps) {
       if (size.width < 640) look.y -= 1.05
       else look.x += 0.85
     }
+    if (props.picker && size.width < 640) look.y -= 0.85
+    if (props.focus === -2) {
+      if (size.width < 640) look.y -= 0.85
+      else look.x += 0.75
+    }
     const offset = new Vector3(...pose.camera).sub(new Vector3(...pose.look))
-    const mobileFit = size.width < 640 ? 1.45 : size.width < 980 ? 1.18 : 1
+    // Narrow viewports pull back by aspect so the whole arc stays in frame
+    // instead of the flanking islands falling off the edges.
+    const aspect = size.width / Math.max(size.height, 1)
+    const mobileFit =
+      props.focus >= 0 || props.focus === -2
+        ? size.width < 640
+          ? 1.35
+          : 1
+        : Math.min(2.35, Math.max(1, 1.55 / aspect))
     offset.multiplyScalar(mobileFit)
     const orbit = props.orbit.current
     if (orbit) {
@@ -588,11 +608,11 @@ export default function WorldScene(props: SceneProps) {
         gl.debug.onShaderError = props.onFail
       }}
     >
-      <fog attach="fog" args={['#080b12', 14, 30]} />
+      <fog attach="fog" args={['#080b12', 24, 50]} />
       <ambientLight intensity={0.85} />
       <directionalLight position={[6, 9, 7]} intensity={2.1} />
       <pointLight position={CORE} intensity={18} color="#76dbff" distance={14} />
-      <pointLight position={[-5, 3, 3]} intensity={8} color="#e8b76b" distance={12} />
+      <pointLight position={[-5, 3, 4]} intensity={8} color="#e8b76b" distance={12} />
       <Dust tier={props.tier} />
       <LivingCore tier={props.tier} focused={props.focus === -2} />
       {islandSlots.map((slot, index) => (
@@ -617,9 +637,9 @@ export default function WorldScene(props: SceneProps) {
       ))}
       {/* Quiet memory points: light story layer, never compulsory. */}
       {[
-        [-2.6, 1.5, -3.4],
-        [2.8, 1.8, -3.8],
-        [0, 2.6, -6.4],
+        [-2.7, 1.2, -1.6],
+        [2.8, 1.5, -1.9],
+        [0, 3.9, -4.6],
       ].map((point, index) => (
         <mesh key={index} position={point as [number, number, number]}>
           <octahedronGeometry args={[0.055]} />

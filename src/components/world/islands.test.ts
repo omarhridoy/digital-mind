@@ -19,6 +19,21 @@ describe('world island configuration', () => {
     }
   })
 
+  it('keeps every island clear of the others in the foreground arc', () => {
+    for (let i = 0; i < islandSlots.length; i++) {
+      for (let j = i + 1; j < islandSlots.length; j++) {
+        const [ax, , az] = islandSlots[i].position
+        const [bx, , bz] = islandSlots[j].position
+        expect(Math.hypot(ax - bx, az - bz)).toBeGreaterThan(4.2)
+      }
+    }
+    // Ribbon sits centre-front, ring and hex flank it: nothing stacks
+    // behind the Core from the overview camera.
+    expect(islandSlots[1].position[2]).toBeGreaterThan(islandSlots[0].position[2])
+    expect(islandSlots[0].position[0]).toBeLessThan(0)
+    expect(islandSlots[2].position[0]).toBeGreaterThan(0)
+  })
+
   it('clamps slot lookup to the archipelago', () => {
     expect(slotFor(-4)).toBe(islandSlots[0])
     expect(slotFor(99)).toBe(islandSlots[2])
