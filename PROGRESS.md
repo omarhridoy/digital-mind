@@ -317,3 +317,39 @@ translucent cards), Rupo looms in the foreground of Alongside/Territory
 focus views, and 3D island clicking on touch is still device-unverified.
 No merge, deploy or navigation change; next step is Omar's verdict before
 Rupo/Alongside demos, free movement or homepage integration.
+
+### Hybrid World Rupo and Alongside demos (23 December 2026)
+
+Omar chose building the Rupo and Alongside island demos next, ahead of
+avatar free-roam and homepage integration. Each island now has play that
+proves the product at Territory-demo quality. Rupo: pick a fictional meal
+card, scan it to reveal a deterministic protein estimate range, adjust
+portion and estimate within the range, and log it toward a fictional
+75g day ring; the ribbon nodes light and an amber progress arc grows
+around the island. Alongside: send a gentle check-in to five fictional
+circle members (roles and initials only), each deterministic response
+lights its care-ring node, and completing the circle is announced.
+Both demos are pure tested rule modules with HTML panel controls synced
+to the 3D island, keyboard-operable, resettable, labelled illustrative,
+and usable in the static/reduced-motion fallback (static islands brighten
+with progress). No real photos, APIs, messages, monitoring, medical or
+nutrition advice, health claims, or personal data. Demo copy and data
+live in `src/content/world-demo-content.ts`, dynamically imported by the
+world page in development only — the same gate as local-preview content —
+so production bundles and HTML contain none of the demo strings; when
+project content is approved, demo content moves into the approved
+dataset and the gate is revisited. Note the local-preview Rupo summary
+still describes a personal-record timeline, so the meal-scan demo runs
+ahead of the preview copy and stays preview-only until Omar approves
+project wording. Verified: `npm run check` (126 unit tests, including
+10 new demo-rule tests), `npm run build`, production world e2e
+(12 passed, 12 preview-only skipped), dev-preview world e2e
+(22 passed, 2 production-only skipped, single worker; one parallel-run
+desktop timeout under dev-server load passed on targeted and
+single-worker reruns), and a production scan of the whole `.next`
+output finding zero local-preview or demo strings. Desktop/mobile
+screenshots in `workspace/digital-mind-shots/hybrid-world/demos/` are
+software-rendered (SwiftShader, low tier, no bloom); brightness and feel
+on a real GPU remain Omar's call. Local only at this point: push waits
+for a turn where Omar is present to approve, then remote audit before
+he pulls. No merge, deploy or navigation change.

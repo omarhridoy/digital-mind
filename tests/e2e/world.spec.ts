@@ -86,6 +86,12 @@ test.describe('production content boundary', () => {
       'personal record concept',
       'fictional neighborhood discovery',
       'Software Engineer · Product Builder',
+      'Scan a fictional meal',
+      'Sunrise bowl',
+      'Harbour lunch',
+      'Protein estimate',
+      'Complete the circle',
+      'Walking buddy',
     ]) {
       expect(html).not.toContain(leaked)
     }
@@ -125,6 +131,42 @@ test.describe('local preview islands', () => {
     await expect(page.locator('.world-demo-score')).toContainText('Moves 1/8')
     await page.getByRole('button', { name: 'Reset demo' }).click()
     await expect(page.locator('.world-demo-score')).toContainText('You 1 · Rival 1 · Moves 0/8')
+  })
+
+  test('rupo demo scans, adjusts, logs and resets', async ({ page }) => {
+    await page.goto('/world?mode=explorer&focus=rupo')
+    await expect(page.getByRole('heading', { name: 'Scan a fictional meal' })).toBeVisible()
+    await expect(page.locator('.world-demo-score')).toContainText('0g of 75g')
+    const meal = page.getByRole('button', { name: /Harbour lunch/ })
+    await meal.focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Scan meal' }).click()
+    await expect(page.getByText('Estimate range 28–38g')).toBeVisible()
+    await page.getByRole('button', { name: 'Increase estimate' }).click()
+    await expect(page.locator('.world-demo-stepper output')).toHaveText('35g')
+    await page.getByRole('button', { name: 'Log to day ring' }).click()
+    await expect(page.locator('.world-demo-score')).toContainText('35g of 75g')
+    await expect(page.locator('.world-demo-logged')).toContainText('Harbour lunch')
+    await page.getByRole('button', { name: 'Reset demo' }).click()
+    await expect(page.locator('.world-demo-score')).toContainText('0g of 75g')
+    await expect(page.getByText('Nothing logged yet.')).toBeVisible()
+  })
+
+  test('alongside demo checks in the circle and resets', async ({ page }) => {
+    await page.goto('/world?mode=explorer&focus=alongside')
+    await expect(page.getByRole('heading', { name: 'Complete the circle' })).toBeVisible()
+    await expect(page.locator('.world-demo-score')).toContainText('0 of 5 checked in')
+    const neighbour = page.getByRole('button', { name: 'Check in: Neighbour' })
+    await neighbour.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('All good here — thanks for checking in.')).toBeVisible()
+    await expect(page.locator('.world-demo-score')).toContainText('1 of 5 checked in')
+    for (const role of ['Sibling', 'Friend', 'Cousin', 'Walking buddy']) {
+      await page.getByRole('button', { name: `Check in: ${role}` }).click()
+    }
+    await expect(page.locator('.world-demo-score')).toContainText('Circle complete')
+    await page.getByRole('button', { name: 'Reset demo' }).click()
+    await expect(page.locator('.world-demo-score')).toContainText('0 of 5 checked in')
   })
 
   test('memory spark collects from the panel', async ({ page }) => {

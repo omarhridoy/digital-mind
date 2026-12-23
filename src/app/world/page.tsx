@@ -17,6 +17,15 @@ export default async function WorldPage() {
   // Island geometry/demo assignment is by content order only. Project names
   // and copy come from the typed content system, so production (no approved
   // projects) renders the archipelago without local-preview material.
+  // Ring/ribbon demo copy and data are local-preview material too: the
+  // content module is dynamically imported in development only, exactly
+  // like local-preview.ts, so its strings never reach production bundles.
+  // When project content is approved for publication, demo content moves
+  // into the approved dataset and this gate is revisited.
+  const demoContent =
+    process.env.NODE_ENV === 'development'
+      ? await import('@/content/world-demo-content')
+      : null
   const islands: WorldIsland[] = projects.slice(0, 3).map((project, index) => ({
     slug: project.slug,
     title: project.title,
@@ -25,7 +34,13 @@ export default async function WorldPage() {
     concept: project.concept,
     preview: project.visibility === 'local-preview',
     hasCaseStudy: Boolean(project.caseStudy),
-    demo: index === 2,
+    demoKind: index === 0 ? 'ring' : index === 1 ? 'ribbon' : 'hex',
+    demoContent:
+      demoContent && index === 0
+        ? demoContent.alongsideDemoContent
+        : demoContent && index === 1
+          ? demoContent.rupoDemoContent
+          : null,
   }))
   const proof =
     career.experience

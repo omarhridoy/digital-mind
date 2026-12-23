@@ -521,6 +521,223 @@ body:has(.preview-ribbon) .world {
   outline-offset: 2px;
 }
 
+.world-demo-progress {
+  height: 0.5rem;
+  margin-top: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: rgb(20 30 43 / 90%);
+  overflow: hidden;
+}
+
+.world-demo-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-ice), var(--color-amber));
+  transition: width 240ms ease;
+}
+
+.world-demo-label {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.world-demo-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.world-demo-card {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 4.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: rgb(20 30 43 / 90%);
+  color: var(--color-text);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.world-demo-card small {
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.world-demo-card.is-selected {
+  border-color: var(--color-amber);
+  background: rgb(32 28 18 / 92%);
+}
+
+.world-demo-primary {
+  margin-top: 0.85rem;
+  border: 1px solid rgb(118 219 255 / 55%);
+  border-radius: 999px;
+  background: rgb(14 34 48 / 92%);
+  color: #c9efff;
+  padding: 0.55rem 1rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.world-demo-primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.world-demo-scan {
+  margin-top: 0.9rem;
+}
+
+.world-demo-segmented {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.world-demo-segmented button {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: rgb(20 30 43 / 90%);
+  color: var(--color-text-secondary);
+  padding: 0.5rem 0.85rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.world-demo-segmented button[aria-pressed='true'] {
+  background: var(--color-ice);
+  color: #06121a;
+}
+
+.world-demo-stepper {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.world-demo-stepper button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(232 183 107 / 55%);
+  border-radius: 50%;
+  background: rgb(32 28 18 / 85%);
+  color: #f3d9ae;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.world-demo-stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.world-demo-stepper output {
+  min-width: 3.6rem;
+  text-align: center;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  color: var(--color-amber);
+}
+
+.world-demo-logged {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.world-demo-logged li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgb(38 51 67 / 60%);
+  padding-bottom: 0.35rem;
+  color: var(--color-text-secondary);
+}
+
+.world-demo-logged strong {
+  color: var(--color-amber);
+}
+
+.world-demo-members {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world-demo-member {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: rgb(20 30 43 / 90%);
+  color: var(--color-text);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.world-demo-member small {
+  margin-left: auto;
+  color: var(--color-ice);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.world-demo-member.is-done {
+  border-color: rgb(232 183 107 / 60%);
+  background: rgb(32 28 18 / 92%);
+  cursor: default;
+}
+
+.world-demo-member.is-done small {
+  color: var(--color-amber);
+}
+
+.world-demo-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid rgb(232 183 107 / 55%);
+  border-radius: 50%;
+  background: rgb(58 42 20 / 85%);
+  color: #f3d9ae;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 650;
+}
+
+.world-demo-member.is-done .world-demo-avatar {
+  background: var(--color-amber);
+  color: #241806;
+}
+
+.world-demo-response {
+  margin: 0.4rem 0 0.2rem 3rem;
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
 .world-motion-switch {
   position: absolute;
   z-index: 4;
@@ -734,7 +951,8 @@ body:has(.preview-ribbon) .world {
 
 @media (prefers-reduced-motion: reduce) {
   .world-mode-card,
-  .world-islands button {
+  .world-islands button,
+  .world-demo-progress span {
     transition: none;
   }
 }

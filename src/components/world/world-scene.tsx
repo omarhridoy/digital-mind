@@ -33,6 +33,10 @@ type SceneProps = {
   sparks: readonly boolean[]
   pulse: { index: number; nonce: number } | null
   demo: DemoState
+  /** Lit flags for the ring island nodes, in member order. */
+  ringLit: readonly boolean[]
+  /** Ribbon island day-ring progress, 0 to 1. */
+  ribbonProgress: number
   orbit: RefObject<OrbitState>
   onHover: (index: number | null) => void
   onSelect: (index: number) => void
@@ -280,7 +284,7 @@ function IslandBase({ slot, dim }: { slot: IslandSlot; dim: boolean }) {
   )
 }
 
-function RingIsland({ slot }: { slot: IslandSlot }) {
+function RingIsland({ slot, lit }: { slot: IslandSlot; lit: readonly boolean[] }) {
   const orbit = useRef<Group>(null)
   useFrame((_, delta) => {
     if (orbit.current) orbit.current.rotation.y += delta * 0.25
@@ -300,10 +304,20 @@ function RingIsland({ slot }: { slot: IslandSlot }) {
       <group ref={orbit} position={[0, 0.42, 0]}>
         {[0, 1, 2, 3, 4].map((index) => {
           const angle = (index / 5) * Math.PI * 2
+          const isLit = lit[index] ?? false
           return (
-            <mesh key={index} position={[Math.cos(angle) * 0.95, Math.sin(angle * 2) * 0.14, Math.sin(angle) * 0.95]}>
+            <mesh
+              key={index}
+              position={[Math.cos(angle) * 0.95, Math.sin(angle * 2) * 0.14, Math.sin(angle) * 0.95]}
+              scale={isLit ? 1.45 : 0.8}
+            >
               <sphereGeometry args={[0.09, 14, 14]} />
-              <meshStandardMaterial color="#ffe0b0" emissive="#a06a24" emissiveIntensity={0.7} roughness={0.4} />
+              <meshStandardMaterial
+                color={isLit ? '#fff0d0' : '#7d6242'}
+                emissive={isLit ? '#e8b76b' : '#4a3418'}
+                emissiveIntensity={isLit ? 1.5 : 0.35}
+                roughness={0.4}
+              />
             </mesh>
           )
         })}
@@ -318,7 +332,7 @@ function RingIsland({ slot }: { slot: IslandSlot }) {
   )
 }
 
-function RibbonIsland({ slot }: { slot: IslandSlot }) {
+function RibbonIsland({ slot, progress }: { slot: IslandSlot; progress: number }) {
   const ribbon = useMemo(() => {
     const points = Array.from({ length: 9 }, (_, i) => {
       const t = i / 8
@@ -340,16 +354,27 @@ function RibbonIsland({ slot }: { slot: IslandSlot }) {
       </mesh>
       {Array.from({ length: 7 }, (_, i) => {
         const t = i / 6
+        const isLit = progress > 0 && i < Math.round(progress * 7)
         return (
           <mesh
             key={i}
             position={[-1.15 + t * 2.3, 0.42 + t * 0.95, Math.sin(t * Math.PI * 1.6) * 0.42 - 0.2]}
+            scale={isLit ? 1.5 : 0.85}
           >
             <sphereGeometry args={[0.065, 12, 12]} />
-            <meshBasicMaterial color={i === 6 ? '#e8b76b' : '#d8f3ff'} toneMapped={false} />
+            <meshBasicMaterial
+              color={isLit ? '#e8b76b' : i === 6 ? '#9a7a4a' : '#5f7d94'}
+              toneMapped={false}
+            />
           </mesh>
         )
       })}
+      {progress > 0 && (
+        <mesh position={[0, 0.05, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]}>
+          <torusGeometry args={[1.74, 0.04, 8, 72, progress * Math.PI * 2]} />
+          <meshBasicMaterial color="#e8b76b" transparent opacity={0.95} toneMapped={false} />
+        </mesh>
+      )}
     </group>
   )
 }
@@ -407,6 +432,8 @@ function Island({
   hovered,
   sparkCollected,
   demo,
+  ringLit,
+  ribbonProgress,
   onHover,
   onSelect,
   onSpark,
@@ -419,6 +446,8 @@ function Island({
   hovered: boolean
   sparkCollected: boolean
   demo: DemoState
+  ringLit: SceneProps['ringLit']
+  ribbonProgress: SceneProps['ribbonProgress']
   onHover: SceneProps['onHover']
   onSelect: SceneProps['onSelect']
   onSpark: SceneProps['onSpark']
@@ -442,8 +471,8 @@ function Island({
   return (
     <group ref={group} position={[...slot.position]}>
       <IslandBase slot={slot} dim={!present} />
-      {slot.variant === 'ring' && <RingIsland slot={slot} />}
-      {slot.variant === 'ribbon' && <RibbonIsland slot={slot} />}
+      {slot.variant === 'ring' && <RingIsland slot={slot} lit={ringLit} />}
+      {slot.variant === 'ribbon' && <RibbonIsland slot={slot} progress={ribbonProgress} />}
       {slot.variant === 'hex' && (
         <HexIsland slot={slot} demo={demo} interactive={present && focused} onClaim={onDemoClaim} />
       )}
@@ -629,6 +658,8 @@ export default function WorldScene(props: SceneProps) {
           hovered={props.hovered === index}
           sparkCollected={props.sparks[index] ?? false}
           demo={props.demo}
+          ringLit={props.ringLit}
+          ribbonProgress={props.ribbonProgress}
           onHover={props.onHover}
           onSelect={props.onSelect}
           onSpark={props.onSpark}

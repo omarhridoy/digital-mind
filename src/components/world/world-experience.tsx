@@ -40,6 +40,30 @@ import {
   initialDemo,
   type DemoState,
 } from './territory-demo'
+import {
+  alongsideComplete,
+  alongsideLit,
+  alongsideProgress,
+  checkIn,
+  initialAlongside,
+  type AlongsideState,
+} from './alongside-demo'
+import { fillLabel, type IslandDemoContent } from './demo-types'
+import {
+  adjustEstimate,
+  canLog,
+  estimateRange,
+  estimateStep,
+  initialRupo,
+  logMeal,
+  rupoComplete,
+  rupoProgress,
+  rupoTotal,
+  scanMeal,
+  selectMeal,
+  setPortion,
+  type RupoState,
+} from './rupo-demo'
 import type { OrbitState } from './world-scene'
 
 const WorldScene = lazy(() => import('./world-scene'))
@@ -52,7 +76,8 @@ export type WorldIsland = {
   concept: string
   preview: boolean
   hasCaseStudy: boolean
-  demo: boolean
+  demoKind: 'ring' | 'ribbon' | 'hex'
+  demoContent: IslandDemoContent | null
 }
 
 export type WorldExperienceProps = {
@@ -81,6 +106,199 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   }
 }
 
+
+function RingDemoPanel({
+  content,
+  state,
+  onChange,
+}: {
+  content: Extract<IslandDemoContent, { kind: 'ring' }>
+  state: AlongsideState
+  onChange: (next: AlongsideState) => void
+}) {
+  const done = state.checkedIds.length
+  const complete = alongsideComplete(state, content.members)
+  return (
+    <section className="world-demo" aria-labelledby="world-demo-title">
+      <h3 id="world-demo-title">{content.title}</h3>
+      <p>{content.intro}</p>
+      <p className="world-demo-score" role="status">
+        {fillLabel(content.progressLabel, { done, total: content.members.length })}
+        {complete ? ` · ${content.completeLabel}` : ''}
+      </p>
+      <div
+        className="world-demo-progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={content.members.length}
+        aria-valuenow={done}
+        aria-label={content.title}
+      >
+        <span style={{ width: `${alongsideProgress(state, content.members) * 100}%` }} />
+      </div>
+      <ul className="world-demo-members">
+        {content.members.map((member) => {
+          const checked = state.checkedIds.includes(member.id)
+          return (
+            <li key={member.id}>
+              <button
+                type="button"
+                className={checked ? 'world-demo-member is-done' : 'world-demo-member'}
+                disabled={checked}
+                aria-label={`${content.checkInLabel}: ${member.role}`}
+                onClick={() => onChange(checkIn(state, member.id, content.members))}
+              >
+                <span className="world-demo-avatar" aria-hidden="true">
+                  {member.initial}
+                </span>
+                <span className="world-demo-member-role">{member.role}</span>
+                <small>{checked ? content.checkedLabel : content.checkInLabel}</small>
+              </button>
+              {checked && <p className="world-demo-response">{member.response}</p>}
+            </li>
+          )
+        })}
+      </ul>
+      <button type="button" onClick={() => onChange(initialAlongside())}>
+        {content.resetLabel}
+      </button>
+    </section>
+  )
+}
+
+function RibbonDemoPanel({
+  content,
+  state,
+  onChange,
+}: {
+  content: Extract<IslandDemoContent, { kind: 'ribbon' }>
+  state: RupoState
+  onChange: (next: RupoState) => void
+}) {
+  const meal = content.meals.find((item) => item.id === state.selectedId) ?? null
+  const range = meal && state.scanned ? estimateRange(meal, state.portion) : null
+  const total = rupoTotal(state)
+  const complete = rupoComplete(state, content.goal)
+  return (
+    <section className="world-demo" aria-labelledby="world-demo-title">
+      <h3 id="world-demo-title">{content.title}</h3>
+      <p>{content.intro}</p>
+      <p className="world-demo-score" role="status">
+        {fillLabel(content.progressLabel, { total, goal: content.goal })}
+        {complete ? ` · ${content.completeLabel}` : ''}
+      </p>
+      <div
+        className="world-demo-progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={content.goal}
+        aria-valuenow={Math.min(total, content.goal)}
+        aria-label={content.title}
+      >
+        <span style={{ width: `${rupoProgress(state, content.goal) * 100}%` }} />
+      </div>
+      <p className="world-demo-label" id="world-demo-choose">
+        {content.chooseLabel}
+      </p>
+      <div className="world-demo-cards" role="group" aria-labelledby="world-demo-choose">
+        {content.meals.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={state.selectedId === item.id ? 'world-demo-card is-selected' : 'world-demo-card'}
+            aria-pressed={state.selectedId === item.id}
+            onClick={() => onChange(selectMeal(state, item.id))}
+          >
+            <strong>{item.label}</strong>
+            <small>{item.detail}</small>
+          </button>
+        ))}
+      </div>
+      {meal && !state.scanned && (
+        <button
+          type="button"
+          className="world-demo-primary"
+          onClick={() => onChange(scanMeal(state, meal))}
+        >
+          {content.scanLabel}
+        </button>
+      )}
+      {meal && state.scanned && range && state.estimate !== null && (
+        <div className="world-demo-scan">
+          <p role="status">{fillLabel(content.rangeLabel, range)}</p>
+          <p className="world-demo-label" id="world-demo-portion">
+            {content.portionLabel}
+          </p>
+          <div className="world-demo-segmented" role="group" aria-labelledby="world-demo-portion">
+            {content.portionLabels.map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={state.portion === index}
+                onClick={() => onChange(setPortion(state, meal, index))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="world-demo-stepper">
+            <span>{content.estimateLabel}</span>
+            <button
+              type="button"
+              aria-label={content.decreaseLabel}
+              disabled={state.estimate <= range.low}
+              onClick={() => onChange(adjustEstimate(state, meal, -estimateStep))}
+            >
+              −
+            </button>
+            <output aria-live="polite">
+              {state.estimate}
+              {content.unit}
+            </output>
+            <button
+              type="button"
+              aria-label={content.increaseLabel}
+              disabled={state.estimate >= range.high}
+              onClick={() => onChange(adjustEstimate(state, meal, estimateStep))}
+            >
+              +
+            </button>
+          </div>
+          <button
+            type="button"
+            className="world-demo-primary"
+            disabled={!canLog(state)}
+            onClick={() => onChange(logMeal(state))}
+          >
+            {content.logLabel}
+          </button>
+        </div>
+      )}
+      <h4 className="world-demo-label">{content.loggedLabel}</h4>
+      {state.entries.length ? (
+        <ul className="world-demo-logged">
+          {state.entries.map((entry, index) => (
+            <li key={`${entry.mealId}-${index}`}>
+              <span>
+                {content.meals.find((item) => item.id === entry.mealId)?.label ?? entry.mealId}
+              </span>
+              <strong>
+                {entry.amount}
+                {content.unit}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="world-panel-muted">{content.emptyLabel}</p>
+      )}
+      <button type="button" onClick={() => onChange(initialRupo())}>
+        {content.resetLabel}
+      </button>
+    </section>
+  )
+}
+
 function deviceTier(): Tier {
   try {
     const pinned = tierOverride(localStorage.getItem(tierOverrideKey))
@@ -103,6 +321,8 @@ export function WorldExperience(props: WorldExperienceProps) {
   const [sparks, setSparks] = useState<boolean[]>(() => islands.map(() => false))
   const [pulse, setPulse] = useState<{ index: number; nonce: number } | null>(null)
   const [demo, setDemo] = useState<DemoState>(() => initialDemo())
+  const [ringDemo, setRingDemo] = useState<AlongsideState>(() => initialAlongside())
+  const [ribbonDemo, setRibbonDemo] = useState<RupoState>(() => initialRupo())
   const [quality, setQuality] = useState<Quality>('waiting')
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(false)
@@ -116,6 +336,16 @@ export function WorldExperience(props: WorldExperienceProps) {
   const animated = quality === 'high' || quality === 'medium' || quality === 'low'
   const sparkCount = sparks.filter(Boolean).length
   const score = demoScore(demo)
+  const ringContent = islands.find((island) => island.demoContent?.kind === 'ring')
+    ?.demoContent
+  const ribbonContent = islands.find((island) => island.demoContent?.kind === 'ribbon')
+    ?.demoContent
+  const ringLit =
+    ringContent?.kind === 'ring' ? alongsideLit(ringDemo, ringContent.members) : []
+  const ringRatio =
+    ringContent?.kind === 'ring' ? alongsideProgress(ringDemo, ringContent.members) : 0
+  const ribbonRatio =
+    ribbonContent?.kind === 'ribbon' ? rupoProgress(ribbonDemo, ribbonContent.goal) : 0
 
   const syncUrl = useCallback((nextMode: WorldMode | null, focusSlug: string | null, push = true) => {
     const url = `/world${worldSearch(nextMode, focusSlug)}`
@@ -354,6 +584,8 @@ export function WorldExperience(props: WorldExperienceProps) {
                   sparks={sparks}
                   pulse={pulse}
                   demo={demo}
+                  ringLit={ringLit}
+                  ribbonProgress={ribbonRatio}
                   orbit={orbit}
                   onHover={setHovered}
                   onSelect={(index) => selectIsland(index)}
@@ -381,8 +613,14 @@ export function WorldExperience(props: WorldExperienceProps) {
         ) : (
           <div className="world-static" aria-hidden="true">
             <span className="world-static-core" />
-            <span className="world-static-island world-static-ring" />
-            <span className="world-static-island world-static-ribbon" />
+            <span
+              className="world-static-island world-static-ring"
+              style={{ filter: `brightness(${0.8 + ringRatio * 0.55})` }}
+            />
+            <span
+              className="world-static-island world-static-ribbon"
+              style={{ filter: `brightness(${0.8 + ribbonRatio * 0.55})` }}
+            />
             <span className="world-static-island world-static-hex" />
           </div>
         )}
@@ -626,7 +864,21 @@ export function WorldExperience(props: WorldExperienceProps) {
                 )}
                 <Link href={`/work/${panelIsland.slug}`}>Project page</Link>
               </div>
-              {panelIsland.demo && (
+              {panelIsland.demoContent?.kind === 'ring' && (
+                <RingDemoPanel
+                  content={panelIsland.demoContent}
+                  state={ringDemo}
+                  onChange={setRingDemo}
+                />
+              )}
+              {panelIsland.demoContent?.kind === 'ribbon' && (
+                <RibbonDemoPanel
+                  content={panelIsland.demoContent}
+                  state={ribbonDemo}
+                  onChange={setRibbonDemo}
+                />
+              )}
+              {panelIsland.demoKind === 'hex' && (
                 <section className="world-demo" aria-labelledby="world-demo-title">
                   <h3 id="world-demo-title">Claim the neighbourhood</h3>
                   <p>
